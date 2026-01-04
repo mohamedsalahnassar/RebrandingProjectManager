@@ -1,11 +1,11 @@
 /* ================================================
    REBRANDING PROJECT MANAGER
-   "Cream Paper" Design System
+   "Cream Paper" Design System with Dark Mode
    Based on Figma: Project Management App UI
    ================================================ */
 
 /* ------------------------------------------------
-   CSS VARIABLES
+   CSS VARIABLES - Light Mode (Default)
    ------------------------------------------------ */
 :root {
     /* Colors - Cream Paper Palette */
@@ -73,6 +73,31 @@
     --transition-fast: 150ms ease;
     --transition-normal: 300ms ease;
     --transition-slow: 500ms ease;
+}
+
+/* ------------------------------------------------
+   CSS VARIABLES - Dark Mode
+   ------------------------------------------------ */
+:root.dark {
+    --color-background: #0a0a0f;
+    --color-container: linear-gradient(135deg, #0f0f1a 0%, #151520 50%, #1a1a28 100%);
+    --color-surface: rgba(25, 25, 40, 0.9);
+    --color-surface-hover: rgba(35, 35, 55, 0.95);
+    --color-surface-solid: #1a1a28;
+
+    --color-primary: #f4d03f;
+    --color-primary-hover: #f5d556;
+
+    --color-text-primary: #f5f5f5;
+    --color-text-secondary: #a1a1aa;
+    --color-text-muted: #71717a;
+
+    --color-border: rgba(255, 255, 255, 0.08);
+    --color-border-dark: rgba(255, 255, 255, 0.12);
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
+    --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.5);
+    --shadow-xl: 0 20px 60px rgba(0, 0, 0, 0.6);
 }
 
 /* ------------------------------------------------
@@ -1323,4 +1348,156 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
     background: rgba(0, 0, 0, 0.25);
+}
+
+/* Dark mode scrollbar */
+:root.dark ::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.03);
+}
+
+:root.dark ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+:root.dark ::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+/* ------------------------------------------------
+   LOADING & ERROR STATES
+   ------------------------------------------------ */
+.loading-state,
+.error-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 400px;
+    text-align: center;
+    gap: var(--spacing-md);
+}
+
+.loading-spinner {
+    width: 48px;
+    height: 48px;
+    border: 4px solid var(--color-border-dark);
+    border-top-color: var(--color-accent);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.error-state h2 {
+    font-size: 1.5rem;
+    color: var(--color-error);
+}
+
+.error-state code {
+    background: rgba(0, 0, 0, 0.05);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-radius: var(--border-radius-sm);
+    font-family: monospace;
+}
+
+/* Theme Toggle Button */
+.theme-toggle {
+    position: relative;
+}
+
+.theme-toggle::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--color-accent);
+    opacity: 0;
+    transition: opacity var(--transition-fast);
+}
+
+.theme-toggle:hover::after {
+    opacity: 0.15;
+}
+
+/* Dark mode specific overrides */
+:root.dark .glass-card {
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+:root.dark .top-nav {
+    background: rgba(30, 30, 45, 0.6);
+}
+
+:root.dark .top-nav-link:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+:root.dark .top-nav-link.active {
+    background: var(--color-accent);
+    color: #1a1a1a;
+}
+
+:root.dark .header-logo {
+    background: rgba(30, 30, 45, 0.8);
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+:root.dark .header-action-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+:root.dark .form-input,
+:root.dark .form-select,
+:root.dark .form-textarea {
+    background: var(--color-surface-solid);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+:root.dark .form-input:focus,
+:root.dark .form-select:focus,
+:root.dark .form-textarea:focus {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px rgba(244, 208, 63, 0.15);
+}
+
+:root.dark .data-table th {
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+:root.dark .data-table td {
+    border-color: rgba(255, 255, 255, 0.04);
+}
+
+:root.dark .data-table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.03);
+}
+
+:root.dark .progress-bar {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+:root.dark .toggle-slider {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+:root.dark .modal {
+    background: var(--color-surface-solid);
+}
+
+:root.dark .modal-header,
+:root.dark .modal-footer {
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+:root.dark .btn-secondary {
+    background: var(--color-surface);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+:root.dark .error-state code {
+    background: rgba(255, 255, 255, 0.1);
 }

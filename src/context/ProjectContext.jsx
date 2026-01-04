@@ -1,377 +1,18 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { v4 as uuidv4 } from 'uuid';
-import { migrateData, getCurrentVersion } from '../utils/migrations';
-
-const STORAGE_KEY = 'rebranding-project-manager';
-
-// Initial seed data for demo
-const INITIAL_DATA = {
-    version: getCurrentVersion(),
-    members: [
-        { id: 'member-1', name: 'Ahmed Hassan', role: 'iOS Lead', email: 'ahmed.hassan@enbd.com', platform: 'ios' },
-        { id: 'member-2', name: 'Sarah Khan', role: 'Android Lead', email: 'sarah.khan@enbd.com', platform: 'android' },
-        { id: 'member-3', name: 'Mohammed Ali', role: 'Senior iOS Developer', email: 'mohammed.ali@enbd.com', platform: 'ios' },
-        { id: 'member-4', name: 'Fatima Noor', role: 'Senior Android Developer', email: 'fatima.noor@enbd.com', platform: 'android' },
-        { id: 'member-5', name: 'Omar Sharif', role: 'QA Engineer', email: 'omar.sharif@enbd.com', platform: 'qa' },
-    ],
-    leaves: [
-        { id: 'leave-1', memberId: 'member-1', startDate: '2026-01-15', endDate: '2026-01-20', reason: 'Annual leave', type: 'annual' },
-    ],
-    features: [
-        { id: 'feat-1', name: 'Dashboard Overview', description: 'Main dashboard with account summary', module: 'mod-1', availability: { enbd_x: true, ei_plus: true, liv_x: true }, estimations: { enbd_x: 5, ei_plus: 3, liv_x: 4 } },
-        { id: 'feat-2', name: 'Account Balance', description: 'Real-time balance display', module: 'mod-1', availability: { enbd_x: true, ei_plus: true, liv_x: true }, estimations: { enbd_x: 3, ei_plus: 2, liv_x: 2 } },
-        { id: 'feat-3', name: 'Fund Transfer', description: 'Internal and external transfers', module: 'mod-2', availability: { enbd_x: true, ei_plus: true, liv_x: false }, estimations: { enbd_x: 8, ei_plus: 6, liv_x: null } },
-        { id: 'feat-4', name: 'Bill Payment', description: 'Utility and credit card payments', module: 'mod-2', availability: { enbd_x: true, ei_plus: false, liv_x: false }, estimations: { enbd_x: 6, ei_plus: null, liv_x: null } },
-        { id: 'feat-5', name: 'Card Management', description: 'Virtual and physical card controls', module: 'mod-3', availability: { enbd_x: true, ei_plus: true, liv_x: true }, estimations: { enbd_x: 10, ei_plus: 8, liv_x: 7 } },
-    ],
-    featureStatus: [
-        { id: 'status-1', featureId: 'feat-1', status: 'completed', startDate: '2025-12-01', completedDate: '2025-12-15', notes: 'Completed ahead of schedule' },
-        { id: 'status-2', featureId: 'feat-2', status: 'in-progress', startDate: '2025-12-16', notes: 'In development' },
-        { id: 'status-3', featureId: 'feat-3', status: 'pending', notes: 'Awaiting resources' },
-        { id: 'status-4', featureId: 'feat-4', status: 'pending', notes: '' },
-        { id: 'status-5', featureId: 'feat-5', status: 'testing', startDate: '2025-12-10', notes: 'QA in progress' },
-    ],
-    releases: [
-        { id: 'rel-1', version: 'v2.0.0', uatStart: '2026-01-15', uatEnd: '2026-01-31', goLiveDate: '2026-02-05' },
-        { id: 'rel-2', version: 'v2.1.0', uatStart: '2026-02-15', uatEnd: '2026-02-28', goLiveDate: '2026-03-05' },
-    ],
-    assignments: [
-        { id: 'assign-1', module: 'mod-1', memberId: 'member-1', platform: 'ios', status: 'completed' },
-        { id: 'assign-2', module: 'mod-1', memberId: 'member-2', platform: 'android', status: 'completed' },
-        { id: 'assign-3', module: 'mod-2', memberId: 'member-3', platform: 'ios', status: 'in-progress' },
-        { id: 'assign-4', module: 'mod-2', memberId: 'member-4', platform: 'android', status: 'in-progress' },
-    ],
-    modules: [
-        { id: 'mod-1', name: 'Home & Dashboard', color: '#4f46e5', startDate: '2025-12-01', endDate: '2025-12-31', designLink: '' },
-        { id: 'mod-2', name: 'Payments', color: '#10b981', startDate: '2026-01-01', endDate: '2026-01-31', designLink: '' },
-        { id: 'mod-3', name: 'Cards', color: '#f59e0b', startDate: '2026-02-01', endDate: '2026-02-28', designLink: '' },
-        { id: 'mod-4', name: 'Profile & Settings', color: '#c026d3', startDate: '2026-03-01', endDate: '2026-03-31', designLink: '' },
-    ],
-    apps: [
-        { key: 'enbd_x', label: 'ENBD X' },
-        { key: 'ei_plus', label: 'EI+' },
-        { key: 'liv_x', label: 'LivX' },
-    ],
-};
+import {
+    membersAPI,
+    leavesAPI,
+    featuresAPI,
+    featureStatusAPI,
+    releasesAPI,
+    assignmentsAPI,
+    modulesAPI,
+    appsAPI,
+    loadAllData
+} from '../services/api';
 
 const ProjectContext = createContext(null);
-
-export function ProjectProvider({ children }) {
-    const [data, setData] = useState(() => {
-        try {
-            const stored = localStorage.getItem(STORAGE_KEY);
-            if (stored) {
-                const parsed = JSON.parse(stored);
-                return migrateData(parsed);
-            }
-        } catch (e) {
-            console.error('Failed to load from localStorage:', e);
-        }
-        return INITIAL_DATA;
-    });
-
-    // Persist to localStorage on change
-    useEffect(() => {
-        try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-        } catch (e) {
-            console.error('Failed to save to localStorage:', e);
-        }
-    }, [data]);
-
-    // ============ MEMBERS ============
-    const addMember = useCallback((member) => {
-        const newMember = { id: uuidv4(), ...member };
-        setData(prev => ({ ...prev, members: [...prev.members, newMember] }));
-        return newMember;
-    }, []);
-
-    const updateMember = useCallback((id, updates) => {
-        setData(prev => ({
-            ...prev,
-            members: prev.members.map(m => m.id === id ? { ...m, ...updates } : m)
-        }));
-    }, []);
-
-    const deleteMember = useCallback((id) => {
-        setData(prev => ({
-            ...prev,
-            members: prev.members.filter(m => m.id !== id),
-            assignments: prev.assignments.filter(a => a.memberId !== id),
-            leaves: prev.leaves.filter(l => l.memberId !== id)
-        }));
-    }, []);
-
-    // ============ LEAVES ============
-    const addLeave = useCallback((leave) => {
-        const newLeave = { id: uuidv4(), ...leave };
-        setData(prev => ({ ...prev, leaves: [...prev.leaves, newLeave] }));
-        return newLeave;
-    }, []);
-
-    const updateLeave = useCallback((id, updates) => {
-        setData(prev => ({
-            ...prev,
-            leaves: prev.leaves.map(l => l.id === id ? { ...l, ...updates } : l)
-        }));
-    }, []);
-
-    const deleteLeave = useCallback((id) => {
-        setData(prev => ({
-            ...prev,
-            leaves: prev.leaves.filter(l => l.id !== id)
-        }));
-    }, []);
-
-    // ============ FEATURES ============
-    const addFeature = useCallback((feature) => {
-        const newFeature = {
-            id: uuidv4(),
-            availability: {},
-            estimations: {},
-            ...feature
-        };
-        setData(prev => ({ ...prev, features: [...prev.features, newFeature] }));
-
-        // Auto-create pending status
-        const newStatus = { id: uuidv4(), featureId: newFeature.id, status: 'pending', notes: '' };
-        setData(prev => ({ ...prev, featureStatus: [...prev.featureStatus, newStatus] }));
-
-        return newFeature;
-    }, []);
-
-    const updateFeature = useCallback((id, updates) => {
-        setData(prev => ({
-            ...prev,
-            features: prev.features.map(f => f.id === id ? { ...f, ...updates } : f)
-        }));
-    }, []);
-
-    const deleteFeature = useCallback((id) => {
-        setData(prev => ({
-            ...prev,
-            features: prev.features.filter(f => f.id !== id),
-            featureStatus: prev.featureStatus.filter(s => s.featureId !== id)
-        }));
-    }, []);
-
-    // ============ FEATURE STATUS ============
-    const updateFeatureStatus = useCallback((featureId, updates) => {
-        setData(prev => ({
-            ...prev,
-            featureStatus: prev.featureStatus.map(s =>
-                s.featureId === featureId ? { ...s, ...updates } : s
-            )
-        }));
-    }, []);
-
-    // ============ RELEASES ============
-    const addRelease = useCallback((release) => {
-        const newRelease = { id: uuidv4(), ...release };
-        setData(prev => ({ ...prev, releases: [...prev.releases, newRelease] }));
-        return newRelease;
-    }, []);
-
-    const updateRelease = useCallback((id, updates) => {
-        setData(prev => ({
-            ...prev,
-            releases: prev.releases.map(r => r.id === id ? { ...r, ...updates } : r)
-        }));
-    }, []);
-
-    const deleteRelease = useCallback((id) => {
-        setData(prev => ({
-            ...prev,
-            releases: prev.releases.filter(r => r.id !== id)
-        }));
-    }, []);
-
-    // ============ ASSIGNMENTS ============
-    const addAssignment = useCallback((assignment) => {
-        const newAssignment = { id: uuidv4(), status: 'pending', ...assignment };
-        setData(prev => ({ ...prev, assignments: [...prev.assignments, newAssignment] }));
-        return newAssignment;
-    }, []);
-
-    const updateAssignment = useCallback((id, updates) => {
-        setData(prev => ({
-            ...prev,
-            assignments: prev.assignments.map(a => a.id === id ? { ...a, ...updates } : a)
-        }));
-    }, []);
-
-    const deleteAssignment = useCallback((id) => {
-        setData(prev => ({
-            ...prev,
-            assignments: prev.assignments.filter(a => a.id !== id)
-        }));
-    }, []);
-
-    // ============ MODULES ============
-    const addModule = useCallback((module) => {
-        const newModule = { id: uuidv4(), ...module };
-        setData(prev => ({ ...prev, modules: [...prev.modules, newModule] }));
-        return newModule;
-    }, []);
-
-    const updateModule = useCallback((id, updates) => {
-        setData(prev => ({
-            ...prev,
-            modules: prev.modules.map(m => m.id === id ? { ...m, ...updates } : m)
-        }));
-    }, []);
-
-    const deleteModule = useCallback((id) => {
-        setData(prev => ({
-            ...prev,
-            modules: prev.modules.filter(m => m.id !== id),
-            features: prev.features.map(f => f.module === id ? { ...f, module: null } : f),
-            assignments: prev.assignments.filter(a => a.module !== id)
-        }));
-    }, []);
-
-    // ============ APPS ============
-    const addApp = useCallback((app) => {
-        setData(prev => ({ ...prev, apps: [...prev.apps, app] }));
-    }, []);
-
-    const updateApp = useCallback((oldKey, newApp) => {
-        setData(prev => {
-            const newApps = prev.apps.map(a => a.key === oldKey ? newApp : a);
-            // Update feature availability keys if app key changed
-            let newFeatures = prev.features;
-            if (oldKey !== newApp.key) {
-                newFeatures = prev.features.map(f => {
-                    const newAvailability = { ...f.availability };
-                    const newEstimations = { ...f.estimations };
-                    if (oldKey in newAvailability) {
-                        newAvailability[newApp.key] = newAvailability[oldKey];
-                        delete newAvailability[oldKey];
-                    }
-                    if (oldKey in newEstimations) {
-                        newEstimations[newApp.key] = newEstimations[oldKey];
-                        delete newEstimations[oldKey];
-                    }
-                    return { ...f, availability: newAvailability, estimations: newEstimations };
-                });
-            }
-            return { ...prev, apps: newApps, features: newFeatures };
-        });
-    }, []);
-
-    const deleteApp = useCallback((key) => {
-        setData(prev => ({
-            ...prev,
-            apps: prev.apps.filter(a => a.key !== key),
-            features: prev.features.map(f => {
-                const newAvailability = { ...f.availability };
-                const newEstimations = { ...f.estimations };
-                delete newAvailability[key];
-                delete newEstimations[key];
-                return { ...f, availability: newAvailability, estimations: newEstimations };
-            })
-        }));
-    }, []);
-
-    // ============ DATA MANAGEMENT ============
-    const exportData = useCallback(() => {
-        return JSON.stringify(data, null, 2);
-    }, [data]);
-
-    const importData = useCallback((jsonData) => {
-        const migrated = migrateData(jsonData);
-        setData(migrated);
-    }, []);
-
-    const resetData = useCallback(() => {
-        setData(INITIAL_DATA);
-    }, []);
-
-    // ============ COMPUTED VALUES ============
-    const getModuleById = useCallback((id) => {
-        return data.modules.find(m => m.id === id);
-    }, [data.modules]);
-
-    const getMemberById = useCallback((id) => {
-        return data.members.find(m => m.id === id);
-    }, [data.members]);
-
-    const getFeatureById = useCallback((id) => {
-        return data.features.find(f => f.id === id);
-    }, [data.features]);
-
-    const getFeatureStatusByFeatureId = useCallback((featureId) => {
-        return data.featureStatus.find(s => s.featureId === featureId);
-    }, [data.featureStatus]);
-
-    const getAssignmentsByModule = useCallback((moduleId) => {
-        return data.assignments.filter(a => a.module === moduleId);
-    }, [data.assignments]);
-
-    const getLeavesByMember = useCallback((memberId) => {
-        return data.leaves.filter(l => l.memberId === memberId);
-    }, [data.leaves]);
-
-    const value = {
-        // Data
-        ...data,
-
-        // Members
-        addMember,
-        updateMember,
-        deleteMember,
-        getMemberById,
-
-        // Leaves
-        addLeave,
-        updateLeave,
-        deleteLeave,
-        getLeavesByMember,
-
-        // Features
-        addFeature,
-        updateFeature,
-        deleteFeature,
-        getFeatureById,
-
-        // Feature Status
-        updateFeatureStatus,
-        getFeatureStatusByFeatureId,
-
-        // Releases
-        addRelease,
-        updateRelease,
-        deleteRelease,
-
-        // Assignments
-        addAssignment,
-        updateAssignment,
-        deleteAssignment,
-        getAssignmentsByModule,
-
-        // Modules
-        addModule,
-        updateModule,
-        deleteModule,
-        getModuleById,
-
-        // Apps
-        addApp,
-        updateApp,
-        deleteApp,
-
-        // Data Management
-        exportData,
-        importData,
-        resetData,
-    };
-
-    return (
-        <ProjectContext.Provider value={value}>
-            {children}
-        </ProjectContext.Provider>
-    );
-}
 
 export function useProject() {
     const context = useContext(ProjectContext);
@@ -379,4 +20,315 @@ export function useProject() {
         throw new Error('useProject must be used within a ProjectProvider');
     }
     return context;
+}
+
+export function ProjectProvider({ children }) {
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+    const [darkMode, setDarkMode] = useState(() => {
+        const saved = localStorage.getItem('darkMode');
+        return saved ? JSON.parse(saved) : false;
+    });
+
+    // Data state
+    const [members, setMembers] = useState([]);
+    const [leaves, setLeaves] = useState([]);
+    const [features, setFeatures] = useState([]);
+    const [featureStatus, setFeatureStatus] = useState([]);
+    const [releases, setReleases] = useState([]);
+    const [assignments, setAssignments] = useState([]);
+    const [modules, setModules] = useState([]);
+    const [apps, setApps] = useState([]);
+
+    // Load all data on mount
+    useEffect(() => {
+        async function fetchData() {
+            try {
+                setLoading(true);
+                const data = await loadAllData();
+                setMembers(data.members);
+                setLeaves(data.leaves);
+                setFeatures(data.features);
+                setFeatureStatus(data.featureStatus);
+                setReleases(data.releases);
+                setAssignments(data.assignments);
+                setModules(data.modules);
+                setApps(data.apps);
+                setError(null);
+            } catch (err) {
+                console.error('Failed to load data:', err);
+                setError('Failed to connect to server. Make sure JSON Server is running on port 3001.');
+            } finally {
+                setLoading(false);
+            }
+        }
+        fetchData();
+    }, []);
+
+    // Dark mode toggle
+    const toggleDarkMode = useCallback(() => {
+        setDarkMode(prev => {
+            const newValue = !prev;
+            localStorage.setItem('darkMode', JSON.stringify(newValue));
+            return newValue;
+        });
+    }, []);
+
+    // Apply dark mode class to document
+    useEffect(() => {
+        if (darkMode) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    }, [darkMode]);
+
+    // =====================
+    // MEMBERS CRUD
+    // =====================
+    const addMember = useCallback(async (memberData) => {
+        const newMember = { id: uuidv4(), ...memberData };
+        const created = await membersAPI.create(newMember);
+        setMembers(prev => [...prev, created]);
+        return created;
+    }, []);
+
+    const updateMember = useCallback(async (id, updates) => {
+        const updated = await membersAPI.update(id, updates);
+        setMembers(prev => prev.map(m => m.id === id ? { ...m, ...updated } : m));
+        return updated;
+    }, []);
+
+    const deleteMember = useCallback(async (id) => {
+        await membersAPI.delete(id);
+        setMembers(prev => prev.filter(m => m.id !== id));
+        // Also delete related leaves and assignments
+        const memberLeaves = leaves.filter(l => l.memberId === id);
+        for (const leave of memberLeaves) {
+            await leavesAPI.delete(leave.id);
+        }
+        setLeaves(prev => prev.filter(l => l.memberId !== id));
+        const memberAssigns = assignments.filter(a => a.memberId === id);
+        for (const assign of memberAssigns) {
+            await assignmentsAPI.delete(assign.id);
+        }
+        setAssignments(prev => prev.filter(a => a.memberId !== id));
+    }, [leaves, assignments]);
+
+    // =====================
+    // LEAVES CRUD
+    // =====================
+    const addLeave = useCallback(async (leaveData) => {
+        const newLeave = { id: uuidv4(), ...leaveData };
+        const created = await leavesAPI.create(newLeave);
+        setLeaves(prev => [...prev, created]);
+        return created;
+    }, []);
+
+    const updateLeave = useCallback(async (id, updates) => {
+        const updated = await leavesAPI.update(id, updates);
+        setLeaves(prev => prev.map(l => l.id === id ? { ...l, ...updated } : l));
+        return updated;
+    }, []);
+
+    const deleteLeave = useCallback(async (id) => {
+        await leavesAPI.delete(id);
+        setLeaves(prev => prev.filter(l => l.id !== id));
+    }, []);
+
+    // =====================
+    // FEATURES CRUD
+    // =====================
+    const addFeature = useCallback(async (featureData) => {
+        const newFeature = { id: uuidv4(), ...featureData };
+        const created = await featuresAPI.create(newFeature);
+        setFeatures(prev => [...prev, created]);
+        // Create initial status
+        const newStatus = { id: uuidv4(), featureId: created.id, status: 'pending', startDate: null, completedDate: null, notes: '' };
+        const createdStatus = await featureStatusAPI.create(newStatus);
+        setFeatureStatus(prev => [...prev, createdStatus]);
+        return created;
+    }, []);
+
+    const updateFeature = useCallback(async (id, updates) => {
+        const updated = await featuresAPI.update(id, updates);
+        setFeatures(prev => prev.map(f => f.id === id ? { ...f, ...updated } : f));
+        return updated;
+    }, []);
+
+    const deleteFeature = useCallback(async (id) => {
+        await featuresAPI.delete(id);
+        setFeatures(prev => prev.filter(f => f.id !== id));
+        // Delete related status
+        const relatedStatus = featureStatus.find(fs => fs.featureId === id);
+        if (relatedStatus) {
+            await featureStatusAPI.delete(relatedStatus.id);
+            setFeatureStatus(prev => prev.filter(fs => fs.featureId !== id));
+        }
+    }, [featureStatus]);
+
+    // =====================
+    // FEATURE STATUS CRUD
+    // =====================
+    const updateFeatureStatus = useCallback(async (featureId, updates) => {
+        const existing = featureStatus.find(fs => fs.featureId === featureId);
+        if (existing) {
+            const updated = await featureStatusAPI.update(existing.id, updates);
+            setFeatureStatus(prev => prev.map(fs => fs.featureId === featureId ? { ...fs, ...updated } : fs));
+            return updated;
+        }
+        return null;
+    }, [featureStatus]);
+
+    // =====================
+    // RELEASES CRUD
+    // =====================
+    const addRelease = useCallback(async (releaseData) => {
+        const newRelease = { id: uuidv4(), ...releaseData };
+        const created = await releasesAPI.create(newRelease);
+        setReleases(prev => [...prev, created]);
+        return created;
+    }, []);
+
+    const updateRelease = useCallback(async (id, updates) => {
+        const updated = await releasesAPI.update(id, updates);
+        setReleases(prev => prev.map(r => r.id === id ? { ...r, ...updated } : r));
+        return updated;
+    }, []);
+
+    const deleteRelease = useCallback(async (id) => {
+        await releasesAPI.delete(id);
+        setReleases(prev => prev.filter(r => r.id !== id));
+    }, []);
+
+    // =====================
+    // ASSIGNMENTS CRUD
+    // =====================
+    const addAssignment = useCallback(async (assignmentData) => {
+        const newAssignment = { id: uuidv4(), ...assignmentData };
+        const created = await assignmentsAPI.create(newAssignment);
+        setAssignments(prev => [...prev, created]);
+        return created;
+    }, []);
+
+    const updateAssignment = useCallback(async (id, updates) => {
+        const updated = await assignmentsAPI.update(id, updates);
+        setAssignments(prev => prev.map(a => a.id === id ? { ...a, ...updated } : a));
+        return updated;
+    }, []);
+
+    const deleteAssignment = useCallback(async (id) => {
+        await assignmentsAPI.delete(id);
+        setAssignments(prev => prev.filter(a => a.id !== id));
+    }, []);
+
+    const getAssignmentsByModule = useCallback((moduleId) => {
+        return assignments.filter(a => a.module === moduleId);
+    }, [assignments]);
+
+    // =====================
+    // MODULES CRUD
+    // =====================
+    const addModule = useCallback(async (moduleData) => {
+        const newModule = { id: uuidv4(), ...moduleData };
+        const created = await modulesAPI.create(newModule);
+        setModules(prev => [...prev, created]);
+        return created;
+    }, []);
+
+    const updateModule = useCallback(async (id, updates) => {
+        const updated = await modulesAPI.update(id, updates);
+        setModules(prev => prev.map(m => m.id === id ? { ...m, ...updated } : m));
+        return updated;
+    }, []);
+
+    const deleteModule = useCallback(async (id) => {
+        await modulesAPI.delete(id);
+        setModules(prev => prev.filter(m => m.id !== id));
+    }, []);
+
+    // =====================
+    // APPS CRUD
+    // =====================
+    const addApp = useCallback(async (appData) => {
+        const created = await appsAPI.create(appData);
+        setApps(prev => [...prev, created]);
+        return created;
+    }, []);
+
+    const updateApp = useCallback(async (key, updates) => {
+        const updated = await appsAPI.update(key, updates);
+        setApps(prev => prev.map(a => a.key === key ? { ...a, ...updated } : a));
+        return updated;
+    }, []);
+
+    const deleteApp = useCallback(async (key) => {
+        await appsAPI.delete(key);
+        setApps(prev => prev.filter(a => a.key !== key));
+    }, []);
+
+    // =====================
+    // UTILITY FUNCTIONS
+    // =====================
+    const getMemberById = useCallback((id) => members.find(m => m.id === id), [members]);
+    const getModuleById = useCallback((id) => modules.find(m => m.id === id), [modules]);
+    const getFeatureById = useCallback((id) => features.find(f => f.id === id), [features]);
+    const getLeavesByMember = useCallback((memberId) => leaves.filter(l => l.memberId === memberId), [leaves]);
+
+    const value = {
+        // State
+        loading,
+        error,
+        darkMode,
+        toggleDarkMode,
+        members,
+        leaves,
+        features,
+        featureStatus,
+        releases,
+        assignments,
+        modules,
+        apps,
+        // Members
+        addMember,
+        updateMember,
+        deleteMember,
+        getMemberById,
+        // Leaves
+        addLeave,
+        updateLeave,
+        deleteLeave,
+        getLeavesByMember,
+        // Features
+        addFeature,
+        updateFeature,
+        deleteFeature,
+        getFeatureById,
+        // Feature Status
+        updateFeatureStatus,
+        // Releases
+        addRelease,
+        updateRelease,
+        deleteRelease,
+        // Assignments
+        addAssignment,
+        updateAssignment,
+        deleteAssignment,
+        getAssignmentsByModule,
+        // Modules
+        addModule,
+        updateModule,
+        deleteModule,
+        getModuleById,
+        // Apps
+        addApp,
+        updateApp,
+        deleteApp,
+    };
+
+    return (
+        <ProjectContext.Provider value={value}>
+            {children}
+        </ProjectContext.Provider>
+    );
 }

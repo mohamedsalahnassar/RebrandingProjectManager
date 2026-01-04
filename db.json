@@ -1,0 +1,302 @@
+{
+    "members": [
+        {
+            "id": "m1",
+            "name": "Ahmed Hassan",
+            "role": "iOS Lead",
+            "email": "ahmed@enbd.com",
+            "platform": "iOS"
+        },
+        {
+            "id": "m2",
+            "name": "Sara Ali",
+            "role": "Android Lead",
+            "email": "sara@enbd.com",
+            "platform": "Android"
+        },
+        {
+            "id": "m3",
+            "name": "Mohammed Nasser",
+            "role": "Senior iOS Dev",
+            "email": "mnasser@enbd.com",
+            "platform": "iOS"
+        },
+        {
+            "id": "m4",
+            "name": "Fatima Khan",
+            "role": "Senior Android Dev",
+            "email": "fkhan@enbd.com",
+            "platform": "Android"
+        },
+        {
+            "id": "m5",
+            "name": "Omar Youssef",
+            "role": "iOS Developer",
+            "email": "omar@enbd.com",
+            "platform": "iOS"
+        }
+    ],
+    "leaves": [
+        {
+            "id": "l1",
+            "memberId": "m1",
+            "startDate": "2025-01-15",
+            "endDate": "2025-01-17",
+            "reason": "Annual Leave",
+            "type": "annual"
+        },
+        {
+            "id": "l2",
+            "memberId": "m3",
+            "startDate": "2025-02-01",
+            "endDate": "2025-02-05",
+            "reason": "Sick Leave",
+            "type": "sick"
+        }
+    ],
+    "features": [
+        {
+            "id": "f1",
+            "name": "Account Balance",
+            "description": "Display account balance with new branding",
+            "module": "mod1",
+            "availability": {
+                "enbdx": true,
+                "eiplus": true,
+                "livx": false
+            },
+            "estimations": {
+                "enbdx": 5,
+                "eiplus": 3,
+                "livx": null
+            }
+        },
+        {
+            "id": "f2",
+            "name": "Transaction History",
+            "description": "Transaction list with updated UI",
+            "module": "mod1",
+            "availability": {
+                "enbdx": true,
+                "eiplus": true,
+                "livx": true
+            },
+            "estimations": {
+                "enbdx": 8,
+                "eiplus": 6,
+                "livx": 4
+            }
+        },
+        {
+            "id": "f3",
+            "name": "Fund Transfer",
+            "description": "Transfer funds between accounts",
+            "module": "mod2",
+            "availability": {
+                "enbdx": true,
+                "eiplus": true,
+                "livx": true
+            },
+            "estimations": {
+                "enbdx": 10,
+                "eiplus": 8,
+                "livx": 6
+            }
+        },
+        {
+            "id": "f4",
+            "name": "Dashboard Overview",
+            "description": "Main dashboard with account summary",
+            "module": "mod3",
+            "availability": {
+                "enbdx": true,
+                "eiplus": true,
+                "livx": true
+            },
+            "estimations": {
+                "enbdx": 12,
+                "eiplus": 10,
+                "livx": 8
+            }
+        },
+        {
+            "id": "f5",
+            "name": "Quick Actions Widget",
+            "description": "Shortcut widget for common actions",
+            "module": "mod3",
+            "availability": {
+                "enbdx": true,
+                "eiplus": false,
+                "livx": true
+            },
+            "estimations": {
+                "enbdx": 4,
+                "eiplus": null,
+                "livx": 3
+            }
+        }
+    ],
+    "featureStatus": [
+        {
+            "id": "fs1",
+            "featureId": "f1",
+            "status": "completed",
+            "startDate": "2024-12-01",
+            "completedDate": "2024-12-15",
+            "notes": "Branding applied successfully"
+        },
+        {
+            "id": "fs2",
+            "featureId": "f2",
+            "status": "in-progress",
+            "startDate": "2024-12-10",
+            "completedDate": null,
+            "notes": "Working on pagination"
+        },
+        {
+            "id": "fs3",
+            "featureId": "f3",
+            "status": "testing",
+            "startDate": "2024-12-05",
+            "completedDate": null,
+            "notes": "QA in progress"
+        },
+        {
+            "id": "fs4",
+            "featureId": "f4",
+            "status": "in-progress",
+            "startDate": "2024-12-20",
+            "completedDate": null,
+            "notes": ""
+        },
+        {
+            "id": "fs5",
+            "featureId": "f5",
+            "status": "pending",
+            "startDate": null,
+            "completedDate": null,
+            "notes": ""
+        }
+    ],
+    "releases": [
+        {
+            "id": "r1",
+            "version": "v1.5.0",
+            "uatStart": "2024-12-15",
+            "uatEnd": "2024-12-30",
+            "goLiveDate": "2025-01-05"
+        },
+        {
+            "id": "r2",
+            "version": "v2.0.0",
+            "uatStart": "2025-01-15",
+            "uatEnd": "2025-01-31",
+            "goLiveDate": "2025-02-10"
+        },
+        {
+            "id": "r3",
+            "version": "v2.1.0",
+            "uatStart": "2025-03-01",
+            "uatEnd": "2025-03-15",
+            "goLiveDate": "2025-03-25"
+        }
+    ],
+    "assignments": [
+        {
+            "id": "a1",
+            "module": "mod1",
+            "memberId": "m1",
+            "platform": "iOS",
+            "status": "active"
+        },
+        {
+            "id": "a2",
+            "module": "mod1",
+            "memberId": "m2",
+            "platform": "Android",
+            "status": "active"
+        },
+        {
+            "id": "a3",
+            "module": "mod2",
+            "memberId": "m3",
+            "platform": "iOS",
+            "status": "active"
+        },
+        {
+            "id": "a4",
+            "module": "mod2",
+            "memberId": "m4",
+            "platform": "Android",
+            "status": "active"
+        },
+        {
+            "id": "a5",
+            "module": "mod3",
+            "memberId": "m1",
+            "platform": "iOS",
+            "status": "active"
+        }
+    ],
+    "modules": [
+        {
+            "id": "mod1",
+            "name": "Accounts",
+            "icon": "💳",
+            "color": "#4f46e5",
+            "designLink": null,
+            "startDate": "2024-12-01",
+            "endDate": "2025-01-15"
+        },
+        {
+            "id": "mod2",
+            "name": "Transfers",
+            "icon": "💸",
+            "color": "#10b981",
+            "designLink": null,
+            "startDate": "2024-12-15",
+            "endDate": "2025-01-31"
+        },
+        {
+            "id": "mod3",
+            "name": "Dashboard",
+            "icon": "📊",
+            "color": "#f59e0b",
+            "designLink": null,
+            "startDate": "2025-01-01",
+            "endDate": "2025-02-15"
+        },
+        {
+            "id": "mod4",
+            "name": "Cards",
+            "icon": "💳",
+            "color": "#8b5cf6",
+            "designLink": null,
+            "startDate": "2025-01-15",
+            "endDate": "2025-02-28"
+        },
+        {
+            "id": "mod5",
+            "name": "Payments",
+            "icon": "💵",
+            "color": "#ec4899",
+            "designLink": null,
+            "startDate": "2025-02-01",
+            "endDate": "2025-03-15"
+        }
+    ],
+    "apps": [
+        {
+            "key": "enbdx",
+            "label": "ENBD X"
+        },
+        {
+            "key": "eiplus",
+            "label": "EI+"
+        },
+        {
+            "key": "livx",
+            "label": "LivX"
+        }
+    ]
+}
