@@ -1,3 +1,4 @@
+import React from 'react'
 import { createContext, useContext, useReducer, useEffect, useCallback } from 'react';
 import { loadData, saveData, resetData as resetStoredData, getDefaultData } from '../utils/migrations';
 import { v4 as uuidv4 } from 'uuid';
@@ -14,7 +15,11 @@ const ACTIONS = {
     ADD_FEATURE: 'ADD_FEATURE',
     UPDATE_FEATURE: 'UPDATE_FEATURE',
     DELETE_FEATURE: 'DELETE_FEATURE',
+    UPDATE_FEATURE_AVAILABILITY: 'UPDATE_FEATURE_AVAILABILITY',
+    // Feature Status
+    ADD_FEATURE_STATUS: 'ADD_FEATURE_STATUS',
     UPDATE_FEATURE_STATUS: 'UPDATE_FEATURE_STATUS',
+    DELETE_FEATURE_STATUS: 'DELETE_FEATURE_STATUS',
     // Releases
     ADD_RELEASE: 'ADD_RELEASE',
     UPDATE_RELEASE: 'UPDATE_RELEASE',
@@ -61,7 +66,6 @@ function projectReducer(state, action) {
             return {
                 ...state,
                 members: state.members.filter(m => m.id !== action.payload),
-                // Also remove assignments for this member
                 assignments: state.assignments.filter(a => a.memberId !== action.payload),
             };
 
@@ -84,16 +88,38 @@ function projectReducer(state, action) {
             return {
                 ...state,
                 features: state.features.filter(f => f.id !== action.payload),
+                featureStatus: state.featureStatus.filter(fs => fs.featureId !== action.payload),
+            };
+
+        case ACTIONS.UPDATE_FEATURE_AVAILABILITY:
+            return {
+                ...state,
+                features: state.features.map(f =>
+                    f.id === action.payload.featureId
+                        ? { ...f, availability: { ...f.availability, [action.payload.appKey]: action.payload.enabled } }
+                        : f
+                ),
+            };
+
+        // Feature Status
+        case ACTIONS.ADD_FEATURE_STATUS:
+            return {
+                ...state,
+                featureStatus: [...state.featureStatus, { id: uuidv4(), ...action.payload }],
             };
 
         case ACTIONS.UPDATE_FEATURE_STATUS:
             return {
                 ...state,
-                features: state.features.map(f =>
-                    f.id === action.payload.featureId
-                        ? { ...f, status: { ...f.status, [action.payload.appKey]: action.payload.status } }
-                        : f
+                featureStatus: state.featureStatus.map(fs =>
+                    fs.id === action.payload.id ? { ...fs, ...action.payload } : fs
                 ),
+            };
+
+        case ACTIONS.DELETE_FEATURE_STATUS:
+            return {
+                ...state,
+                featureStatus: state.featureStatus.filter(fs => fs.id !== action.payload),
             };
 
         // Releases
@@ -157,7 +183,6 @@ function projectReducer(state, action) {
             return {
                 ...state,
                 modules: state.modules.filter(m => m.id !== action.payload),
-                // Also remove features and assignments for this module
                 features: state.features.filter(f => f.module !== action.payload),
                 assignments: state.assignments.filter(a => a.module !== action.payload),
             };
@@ -167,10 +192,9 @@ function projectReducer(state, action) {
             return {
                 ...state,
                 apps: [...state.apps, action.payload],
-                // Initialize all features with 'pending' status for new app
                 features: state.features.map(f => ({
                     ...f,
-                    status: { ...f.status, [action.payload.key]: 'pending' },
+                    availability: { ...f.availability, [action.payload.key]: false },
                 })),
             };
 
@@ -182,13 +206,12 @@ function projectReducer(state, action) {
                         ? { key: action.payload.key, label: action.payload.label }
                         : a
                 ),
-                // Update feature status keys if app key changed
                 features: action.payload.oldKey !== action.payload.key
                     ? state.features.map(f => {
-                        const { [action.payload.oldKey]: oldStatus, ...restStatus } = f.status;
+                        const { [action.payload.oldKey]: oldValue, ...restAvailability } = f.availability;
                         return {
                             ...f,
-                            status: { ...restStatus, [action.payload.key]: oldStatus },
+                            availability: { ...restAvailability, [action.payload.key]: oldValue },
                         };
                     })
                     : state.features,
@@ -198,10 +221,9 @@ function projectReducer(state, action) {
             return {
                 ...state,
                 apps: state.apps.filter(a => a.key !== action.payload),
-                // Remove app status from all features
                 features: state.features.map(f => {
-                    const { [action.payload]: _, ...restStatus } = f.status;
-                    return { ...f, status: restStatus };
+                    const { [action.payload]: _, ...restAvailability } = f.availability;
+                    return { ...f, availability: restAvailability };
                 }),
             };
 
@@ -242,8 +264,13 @@ export function ProjectProvider({ children }) {
         addFeature: useCallback((feature) => dispatch({ type: ACTIONS.ADD_FEATURE, payload: feature }), []),
         updateFeature: useCallback((feature) => dispatch({ type: ACTIONS.UPDATE_FEATURE, payload: feature }), []),
         deleteFeature: useCallback((id) => dispatch({ type: ACTIONS.DELETE_FEATURE, payload: id }), []),
-        updateFeatureStatus: useCallback((featureId, appKey, status) =>
-            dispatch({ type: ACTIONS.UPDATE_FEATURE_STATUS, payload: { featureId, appKey, status } }), []),
+        updateFeatureAvailability: useCallback((featureId, appKey, enabled) =>
+            dispatch({ type: ACTIONS.UPDATE_FEATURE_AVAILABILITY, payload: { featureId, appKey, enabled } }), []),
+
+        // Feature Status
+        addFeatureStatus: useCallback((status) => dispatch({ type: ACTIONS.ADD_FEATURE_STATUS, payload: status }), []),
+        updateFeatureStatus: useCallback((status) => dispatch({ type: ACTIONS.UPDATE_FEATURE_STATUS, payload: status }), []),
+        deleteFeatureStatus: useCallback((id) => dispatch({ type: ACTIONS.DELETE_FEATURE_STATUS, payload: id }), []),
 
         // Releases
         addRelease: useCallback((release) => dispatch({ type: ACTIONS.ADD_RELEASE, payload: release }), []),
@@ -274,6 +301,9 @@ export function ProjectProvider({ children }) {
         // Get module by ID
         getModuleById: useCallback((id) => state.modules.find(m => m.id === id), [state.modules]),
 
+        // Get feature by ID
+        getFeatureById: useCallback((id) => state.features.find(f => f.id === id), [state.features]),
+
         // Get features by module
         getFeaturesByModule: useCallback((moduleId) =>
             state.features.filter(f => f.module === moduleId), [state.features]),
@@ -286,27 +316,53 @@ export function ProjectProvider({ children }) {
         getAssignmentsByModule: useCallback((moduleId) =>
             state.assignments.filter(a => a.module === moduleId), [state.assignments]),
 
-        // Check if member is available for a date range
-        isMemberAvailable: useCallback((memberId, startDate, endDate, excludeAssignmentId = null) => {
+        // Get feature status by feature ID
+        getFeatureStatusByFeatureId: useCallback((featureId) =>
+            state.featureStatus.find(fs => fs.featureId === featureId), [state.featureStatus]),
+
+        // Check if member is available for a module's date range
+        isMemberAvailableForModule: useCallback((memberId, moduleId, excludeAssignmentId = null) => {
+            const module = state.modules.find(m => m.id === moduleId);
+            if (!module || !module.startDate || !module.endDate) return 'available';
+
+            const moduleStart = new Date(module.startDate);
+            const moduleEnd = new Date(module.endDate);
+
             const memberAssignments = state.assignments.filter(a =>
                 a.memberId === memberId &&
                 a.id !== excludeAssignmentId
             );
 
-            const start = new Date(startDate);
-            const end = new Date(endDate);
+            let conflictCount = 0;
 
-            return !memberAssignments.some(a => {
-                const aStart = new Date(a.startDate);
-                const aEnd = new Date(a.dueDate);
+            memberAssignments.forEach(a => {
+                const assignedModule = state.modules.find(m => m.id === a.module);
+                if (!assignedModule || !assignedModule.startDate || !assignedModule.endDate) return;
+
+                const aStart = new Date(assignedModule.startDate);
+                const aEnd = new Date(assignedModule.endDate);
+
                 // Check for overlap
-                return start <= aEnd && end >= aStart;
+                if (moduleStart <= aEnd && moduleEnd >= aStart) {
+                    conflictCount++;
+                }
             });
-        }, [state.assignments]),
 
-        // Get members by role
-        getMembersByRole: useCallback((role) =>
-            state.members.filter(m => m.role.toLowerCase().includes(role.toLowerCase())), [state.members]),
+            if (conflictCount === 0) return 'available';
+            if (conflictCount >= 2) return 'busy';
+            return 'partial';
+        }, [state.assignments, state.modules]),
+
+        // Get members by platform
+        getMembersByPlatform: useCallback((platform) => {
+            if (platform === 'ios') {
+                return state.members.filter(m => m.platform === 'ios' || m.platform === 'both');
+            }
+            if (platform === 'android') {
+                return state.members.filter(m => m.platform === 'android' || m.platform === 'both');
+            }
+            return state.members;
+        }, [state.members]),
 
         // Get app by key
         getAppByKey: useCallback((key) => state.apps.find(a => a.key === key), [state.apps]),
@@ -321,18 +377,15 @@ export function ProjectProvider({ children }) {
         totalReleases: state.releases.length,
         totalAssignments: state.assignments.length,
 
-        // Assignment statistics
-        assignmentsByStatus: state.assignments.reduce((acc, a) => {
-            acc[a.status] = (acc[a.status] || 0) + 1;
+        // Feature status counts
+        featureStatusCounts: state.featureStatus.reduce((acc, fs) => {
+            acc[fs.status] = (acc[fs.status] || 0) + 1;
             return acc;
         }, {}),
 
-        // Feature completion statistics
-        featureProgress: state.apps.reduce((acc, app) => {
-            const statuses = state.features.map(f => f.status[app.key]).filter(Boolean);
-            const done = statuses.filter(s => s === 'done').length;
-            const total = statuses.filter(s => s !== 'na').length;
-            acc[app.key] = total > 0 ? Math.round((done / total) * 100) : 0;
+        // Assignment statistics
+        assignmentsByStatus: state.assignments.reduce((acc, a) => {
+            acc[a.status] = (acc[a.status] || 0) + 1;
             return acc;
         }, {}),
     };

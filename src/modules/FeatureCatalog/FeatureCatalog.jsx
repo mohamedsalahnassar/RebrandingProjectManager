@@ -1,4 +1,5 @@
-import { useState, useMemo, useRef, useEffect } from 'react';
+import React from 'react';
+import { useState, useMemo } from 'react';
 import { useProject } from '../../context/ProjectContext';
 import Modal from '../../components/common/Modal';
 import {
@@ -6,78 +7,20 @@ import {
     FiEdit2,
     FiTrash2,
     FiSearch,
-    FiCircle,
-    FiCheckCircle,
-    FiCode,
-    FiActivity,
-    FiMinus,
     FiGrid
 } from 'react-icons/fi';
 import './FeatureCatalog.css';
 
-// Status configuration
-const STATUS_CONFIG = {
-    pending: { label: 'Pending', icon: FiCircle, color: 'var(--color-gray-500)' },
-    dev: { label: 'In Dev', icon: FiCode, color: 'var(--color-primary)' },
-    testing: { label: 'Testing', icon: FiActivity, color: 'var(--color-warning)' },
-    done: { label: 'Done', icon: FiCheckCircle, color: 'var(--color-success)' },
-    na: { label: 'N/A', icon: FiMinus, color: 'var(--color-gray-600)' },
-};
-
-// Status Cell Component
-function StatusCell({ featureId, appKey, currentStatus, onStatusChange }) {
-    const [showPopover, setShowPopover] = useState(false);
-    const cellRef = useRef(null);
-
-    const StatusIcon = STATUS_CONFIG[currentStatus]?.icon || FiCircle;
-
-    useEffect(() => {
-        const handleClickOutside = (e) => {
-            if (cellRef.current && !cellRef.current.contains(e.target)) {
-                setShowPopover(false);
-            }
-        };
-
-        if (showPopover) {
-            document.addEventListener('mousedown', handleClickOutside);
-        }
-
-        return () => document.removeEventListener('mousedown', handleClickOutside);
-    }, [showPopover]);
-
-    const handleStatusSelect = (status) => {
-        onStatusChange(featureId, appKey, status);
-        setShowPopover(false);
-    };
-
+// Availability Toggle Component
+function AvailabilityToggle({ enabled, onChange }) {
     return (
-        <td className="status-cell" ref={cellRef}>
-            <button
-                className={`status-button status-button-${currentStatus || 'pending'}`}
-                onClick={() => setShowPopover(!showPopover)}
-                title={STATUS_CONFIG[currentStatus]?.label || 'Pending'}
-            >
-                <StatusIcon size={14} />
-            </button>
-
-            {showPopover && (
-                <div className="status-popover">
-                    {Object.entries(STATUS_CONFIG).map(([key, config]) => (
-                        <button
-                            key={key}
-                            className={`status-option ${currentStatus === key ? 'status-option-active' : ''}`}
-                            onClick={() => handleStatusSelect(key)}
-                        >
-                            <span
-                                className="status-option-dot"
-                                style={{ backgroundColor: config.color }}
-                            />
-                            {config.label}
-                        </button>
-                    ))}
-                </div>
-            )}
-        </td>
+        <button
+            className={`availability-toggle ${enabled ? 'availability-toggle-enabled' : ''}`}
+            onClick={() => onChange(!enabled)}
+            title={enabled ? 'Enabled' : 'Disabled'}
+        >
+            <span className="availability-toggle-slider" />
+        </button>
     );
 }
 
@@ -89,12 +32,14 @@ export default function FeatureCatalog() {
     const [moduleFilter, setModuleFilter] = useState('all');
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingFeature, setEditingFeature] = useState(null);
-    const [formData, setFormData] = useState({ name: '', module: '' });
+    const [formData, setFormData] = useState({ name: '', description: '', module: '' });
 
     // Filtered features
     const filteredFeatures = useMemo(() => {
         return features.filter(feature => {
-            const matchesSearch = feature.name.toLowerCase().includes(searchQuery.toLowerCase());
+            const matchesSearch =
+                feature.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                (feature.description && feature.description.toLowerCase().includes(searchQuery.toLowerCase()));
             const matchesModule = moduleFilter === 'all' || feature.module === moduleFilter;
             return matchesSearch && matchesModule;
         });
@@ -106,14 +51,18 @@ export default function FeatureCatalog() {
     // Open modal for adding
     const handleAdd = () => {
         setEditingFeature(null);
-        setFormData({ name: '', module: modules[0]?.id || '' });
+        setFormData({ name: '', description: '', module: modules[0]?.id || '' });
         setIsModalOpen(true);
     };
 
     // Open modal for editing
     const handleEdit = (feature) => {
         setEditingFeature(feature);
-        setFormData({ name: feature.name, module: feature.module });
+        setFormData({
+            name: feature.name,
+            description: feature.description || '',
+            module: feature.module
+        });
         setIsModalOpen(true);
     };
 
@@ -133,28 +82,30 @@ export default function FeatureCatalog() {
             actions.updateFeature({
                 id: editingFeature.id,
                 name: formData.name.trim(),
+                description: formData.description.trim(),
                 module: formData.module,
             });
         } else {
-            // Initialize status for all apps
-            const initialStatus = apps.reduce((acc, app) => {
-                acc[app.key] = 'pending';
+            // Initialize availability for all apps as disabled
+            const initialAvailability = apps.reduce((acc, app) => {
+                acc[app.key] = false;
                 return acc;
             }, {});
 
             actions.addFeature({
                 name: formData.name.trim(),
+                description: formData.description.trim(),
                 module: formData.module,
-                status: initialStatus,
+                availability: initialAvailability,
             });
         }
 
         setIsModalOpen(false);
     };
 
-    // Handle status change
-    const handleStatusChange = (featureId, appKey, status) => {
-        actions.updateFeatureStatus(featureId, appKey, status);
+    // Handle availability toggle
+    const handleAvailabilityChange = (featureId, appKey, enabled) => {
+        actions.updateFeatureAvailability(featureId, appKey, enabled);
     };
 
     return (
@@ -213,9 +164,9 @@ export default function FeatureCatalog() {
                                     <th>Feature</th>
                                     <th>Module</th>
                                     {apps.map(app => (
-                                        <th key={app.key} style={{ textAlign: 'center' }}>{app.label}</th>
+                                        <th key={app.key} style={{ textAlign: 'center', width: '100px' }}>{app.label}</th>
                                     ))}
-                                    <th style={{ width: '100px' }}></th>
+                                    <th style={{ width: '80px' }}></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -224,7 +175,12 @@ export default function FeatureCatalog() {
                                     return (
                                         <tr key={feature.id}>
                                             <td>
-                                                <span className="font-medium text-primary">{feature.name}</span>
+                                                <div className="feature-name-cell">
+                                                    <span className="feature-name">{feature.name}</span>
+                                                    {feature.description && (
+                                                        <span className="feature-description">{feature.description}</span>
+                                                    )}
+                                                </div>
                                             </td>
                                             <td>
                                                 {module && (
@@ -241,13 +197,12 @@ export default function FeatureCatalog() {
                                                 )}
                                             </td>
                                             {apps.map(app => (
-                                                <StatusCell
-                                                    key={app.key}
-                                                    featureId={feature.id}
-                                                    appKey={app.key}
-                                                    currentStatus={feature.status[app.key]}
-                                                    onStatusChange={handleStatusChange}
-                                                />
+                                                <td key={app.key} className="availability-cell">
+                                                    <AvailabilityToggle
+                                                        enabled={feature.availability?.[app.key] ?? false}
+                                                        onChange={(enabled) => handleAvailabilityChange(feature.id, app.key, enabled)}
+                                                    />
+                                                </td>
                                             ))}
                                             <td>
                                                 <div className="feature-actions">
@@ -280,7 +235,7 @@ export default function FeatureCatalog() {
                         <p className="empty-state-text">
                             {searchQuery || moduleFilter !== 'all'
                                 ? 'Try adjusting your filters'
-                                : 'Add your first feature to start tracking'}
+                                : 'Add your first feature to start building your catalog'}
                         </p>
                         {!searchQuery && moduleFilter === 'all' && (
                             <button className="btn btn-primary mt-4" onClick={handleAdd}>
@@ -325,6 +280,17 @@ export default function FeatureCatalog() {
                             value={formData.name}
                             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                             autoFocus
+                        />
+                    </div>
+
+                    <div className="form-group">
+                        <label className="form-label">Description</label>
+                        <textarea
+                            className="form-textarea"
+                            placeholder="Brief description of the feature..."
+                            value={formData.description}
+                            onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                            rows={3}
                         />
                     </div>
 

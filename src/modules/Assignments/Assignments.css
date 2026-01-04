@@ -1,12 +1,4 @@
-.assignments-layout {
-    display: grid;
-    grid-template-columns: 280px 1fr;
-    gap: var(--spacing-4);
-    min-height: calc(100vh - 200px);
-}
-
-/* Planning Period Header */
-.planning-header {
+.assignments-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -15,225 +7,135 @@
     gap: var(--spacing-4);
 }
 
-.planning-period {
+.assignments-info {
     display: flex;
     align-items: center;
     gap: var(--spacing-4);
 }
 
-.planning-period-label {
-    font-size: var(--font-size-sm);
-    color: var(--text-secondary);
-    white-space: nowrap;
-}
-
-.planning-period-inputs {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-2);
-}
-
-.planning-period-input {
-    width: 140px;
-}
-
-/* Resource Pool Sidebar */
-.resource-pool {
-    display: flex;
-    flex-direction: column;
-    height: fit-content;
-    max-height: calc(100vh - 200px);
-    position: sticky;
-    top: 100px;
-}
-
-.resource-pool-header {
-    padding: var(--spacing-4);
-    border-bottom: 1px solid var(--border-glass);
-}
-
-.resource-pool-title {
-    font-size: var(--font-size-base);
-    font-weight: var(--font-weight-semibold);
-    color: var(--text-primary);
-    margin-bottom: var(--spacing-1);
-}
-
-.resource-pool-subtitle {
-    font-size: var(--font-size-xs);
-    color: var(--text-tertiary);
-}
-
-.resource-pool-list {
-    flex: 1;
-    overflow-y: auto;
-    padding: var(--spacing-3);
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-2);
-}
-
-.resource-item {
+.assignments-legend {
     display: flex;
     align-items: center;
     gap: var(--spacing-3);
-    padding: var(--spacing-3);
-    background: var(--bg-tertiary);
-    border: 1px solid transparent;
-    border-radius: var(--radius-lg);
-    cursor: grab;
-    transition: all var(--transition-base);
-    user-select: none;
-}
-
-.resource-item:hover {
-    background: var(--bg-glass-hover);
-    border-color: var(--border-glass-light);
-}
-
-.resource-item:active {
-    cursor: grabbing;
-}
-
-.resource-item.dragging {
-    opacity: 0.5;
-}
-
-.resource-avatar {
-    flex-shrink: 0;
-}
-
-.resource-info {
-    flex: 1;
-    min-width: 0;
-}
-
-.resource-name {
     font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-medium);
-    color: var(--text-primary);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    color: var(--text-secondary);
 }
 
-.resource-role {
-    font-size: var(--font-size-xs);
-    color: var(--text-tertiary);
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-1);
 }
 
-.resource-status {
-    flex-shrink: 0;
-}
-
-.availability-dot {
+.legend-dot {
     width: 10px;
     height: 10px;
-    border-radius: var(--radius-full);
+    border-radius: 50%;
 }
 
-.availability-dot-available {
+.legend-dot-available {
     background: var(--color-success);
-    box-shadow: 0 0 8px var(--color-success-glow);
 }
 
-.availability-dot-busy {
-    background: var(--color-danger);
-    box-shadow: 0 0 8px var(--color-danger-glow);
-}
-
-.availability-dot-partial {
+.legend-dot-partial {
     background: var(--color-warning);
-    box-shadow: 0 0 8px var(--color-warning-glow);
 }
 
-/* Matrix Grid */
-.matrix-container {
+.legend-dot-busy {
+    background: var(--color-danger);
+}
+
+/* Assignments Grid */
+.assignments-grid {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-4);
 }
 
-.matrix-grid {
+/* Module Row */
+.module-row {
+    display: grid;
+    grid-template-columns: 240px 1fr 1fr;
+    gap: var(--spacing-4);
+    padding: var(--spacing-4);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-xl);
+}
+
+/* Module Info */
+.module-info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+}
+
+.module-header {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-3);
+}
+
+.module-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-lg);
+    font-size: 1.125rem;
+}
+
+.module-name {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-primary);
+}
+
+.module-dates {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-1);
+    font-size: var(--font-size-xs);
+    color: var(--text-tertiary);
+}
+
+.module-dates-label {
+    color: var(--text-muted);
+}
+
+/* Team Column */
+.team-column {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-3);
 }
 
-.matrix-row {
-    display: grid;
-    grid-template-columns: 200px 1fr 1fr;
-    gap: var(--spacing-3);
-    align-items: stretch;
-}
-
-.matrix-header {
+.team-column-header {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
     padding-bottom: var(--spacing-2);
     border-bottom: 1px solid var(--border-glass);
-}
-
-.matrix-header-cell {
     font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-semibold);
-    color: var(--text-secondary);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    padding: var(--spacing-2) var(--spacing-3);
-}
-
-.matrix-module-cell {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-2);
-    padding: var(--spacing-3);
     font-weight: var(--font-weight-medium);
+    color: var(--text-secondary);
 }
 
-.matrix-module-icon {
+.team-column-header-ios {
+    color: var(--color-primary);
+}
+
+.team-column-header-android {
+    color: var(--color-success);
+}
+
+/* Assignments List */
+.assignments-list {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    border-radius: var(--radius-md);
-    font-size: 1rem;
-}
-
-.matrix-module-name {
-    font-size: var(--font-size-sm);
-    color: var(--text-primary);
-}
-
-/* Drop Zone */
-.drop-zone {
-    min-height: 80px;
-    padding: var(--spacing-3);
-    background: var(--bg-tertiary);
-    border: 2px dashed var(--border-glass);
-    border-radius: var(--radius-lg);
-    transition: all var(--transition-base);
-    display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
     gap: var(--spacing-2);
-    align-content: flex-start;
-}
-
-.drop-zone:hover {
-    border-color: var(--border-glass-light);
-}
-
-.drop-zone.drag-over {
-    border-color: var(--color-primary);
-    background: var(--color-primary-glow);
-}
-
-.drop-zone-empty {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--text-muted);
-    font-size: var(--font-size-xs);
+    min-height: 60px;
 }
 
 /* Assignment Chip */
@@ -242,96 +144,133 @@
     align-items: center;
     gap: var(--spacing-2);
     padding: var(--spacing-2) var(--spacing-3);
-    background: var(--bg-glass);
+    background: var(--bg-tertiary);
     border: 1px solid var(--border-glass);
     border-radius: var(--radius-md);
-    font-size: var(--font-size-xs);
-    color: var(--text-primary);
-    cursor: pointer;
     transition: all var(--transition-base);
 }
 
 .assignment-chip:hover {
-    border-color: var(--color-primary);
-    background: var(--color-primary-glow);
+    border-color: var(--border-glass-light);
 }
 
 .assignment-chip-avatar {
-    width: 24px;
-    height: 24px;
-    font-size: 0.65rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+    color: white;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+    border-radius: var(--radius-full);
+    flex-shrink: 0;
+}
+
+.assignment-chip-info {
+    flex: 1;
+    min-width: 0;
 }
 
 .assignment-chip-name {
+    font-size: var(--font-size-sm);
     font-weight: var(--font-weight-medium);
-    max-width: 100px;
+    color: var(--text-primary);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
-.assignment-chip-status {
-    width: 8px;
-    height: 8px;
-    border-radius: var(--radius-full);
-    flex-shrink: 0;
+.assignment-chip-role {
+    font-size: var(--font-size-xs);
+    color: var(--text-tertiary);
 }
 
-.assignment-chip-remove {
+.assignment-chip-actions {
+    opacity: 0;
+    transition: opacity var(--transition-base);
+}
+
+.assignment-chip:hover .assignment-chip-actions {
+    opacity: 1;
+}
+
+/* Add Button */
+.add-engineer-btn {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 18px;
-    height: 18px;
-    margin-left: var(--spacing-1);
+    gap: var(--spacing-2);
+    padding: var(--spacing-2) var(--spacing-3);
     background: transparent;
-    border: none;
-    border-radius: var(--radius-sm);
-    color: var(--text-muted);
+    border: 2px dashed var(--border-glass);
+    border-radius: var(--radius-md);
+    color: var(--text-tertiary);
+    font-size: var(--font-size-sm);
     cursor: pointer;
-    transition: all var(--transition-fast);
+    transition: all var(--transition-base);
 }
 
-.assignment-chip-remove:hover {
-    background: var(--color-danger-glow);
-    color: var(--color-danger);
+.add-engineer-btn:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+    background: var(--color-primary-glow);
 }
 
-/* Assignment Modal Form */
-.assignment-form {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-4);
+/* Status Badge on Chip */
+.assignment-status-indicator {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
 }
 
-.assignment-form-row {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: var(--spacing-4);
+.assignment-status-pending {
+    background: var(--color-gray-500);
+}
+
+.assignment-status-in-progress {
+    background: var(--color-primary);
+}
+
+.assignment-status-completed {
+    background: var(--color-success);
+}
+
+.assignment-status-blocked {
+    background: var(--color-danger);
 }
 
 /* Empty State */
-.matrix-empty {
-    padding: var(--spacing-8);
+.assignments-empty {
+    padding: var(--spacing-12);
 }
 
 /* Responsive */
 @media (max-width: 1024px) {
-    .assignments-layout {
+    .module-row {
         grid-template-columns: 1fr;
+        gap: var(--spacing-4);
     }
 
-    .resource-pool {
-        position: static;
-        max-height: 300px;
+    .module-info {
+        padding-bottom: var(--spacing-3);
+        border-bottom: 1px solid var(--border-glass);
     }
 
-    .matrix-row {
-        grid-template-columns: 1fr;
-        gap: var(--spacing-2);
+    .assignment-chip-actions {
+        opacity: 1;
+    }
+}
+
+@media (max-width: 768px) {
+    .assignments-header {
+        flex-direction: column;
+        align-items: stretch;
     }
 
-    .matrix-header {
-        display: none;
+    .assignments-legend {
+        flex-wrap: wrap;
     }
 }

@@ -1,7 +1,8 @@
+import React from 'react';
 import { useState, useRef } from 'react';
 import { useProject } from '../../context/ProjectContext';
 import Modal from '../../components/common/Modal';
-import { exportData, importData, resetData } from '../../utils/migrations';
+import { exportData, importData } from '../../utils/migrations';
 import {
     FiPlus,
     FiEdit2,
@@ -13,8 +14,10 @@ import {
     FiGrid,
     FiExternalLink,
     FiSettings,
-    FiDatabase
+    FiDatabase,
+    FiCalendar
 } from 'react-icons/fi';
+import { format, parseISO } from 'date-fns';
 import './Settings.css';
 
 // Preset colors for modules
@@ -38,6 +41,8 @@ export default function Settings() {
         icon: 'FiLayers',
         color: '#3b82f6',
         designLink: '',
+        startDate: '',
+        endDate: '',
     });
 
     // App modal state
@@ -51,11 +56,15 @@ export default function Settings() {
     // Module handlers
     const handleAddModule = () => {
         setEditingModule(null);
+        const today = new Date().toISOString().split('T')[0];
+        const twoWeeks = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
         setModuleFormData({
             name: '',
             icon: 'FiLayers',
             color: PRESET_COLORS[modules.length % PRESET_COLORS.length],
             designLink: '',
+            startDate: today,
+            endDate: twoWeeks,
         });
         setIsModuleModalOpen(true);
     };
@@ -67,6 +76,8 @@ export default function Settings() {
             icon: module.icon || 'FiLayers',
             color: module.color,
             designLink: module.designLink || '',
+            startDate: module.startDate || '',
+            endDate: module.endDate || '',
         });
         setIsModuleModalOpen(true);
     };
@@ -111,7 +122,7 @@ export default function Settings() {
     };
 
     const handleDeleteApp = (app) => {
-        if (window.confirm(`Delete "${app.label}"? This will remove status tracking for this app from all features.`)) {
+        if (window.confirm(`Delete "${app.label}"? This will remove availability tracking for this app from all features.`)) {
             actions.deleteApp(app.key);
         }
     };
@@ -120,13 +131,11 @@ export default function Settings() {
         e.preventDefault();
         if (!appFormData.key.trim() || !appFormData.label.trim()) return;
 
-        // Generate key from label if not provided
         const key = appFormData.key.trim().toLowerCase().replace(/[^a-z0-9]/g, '_');
 
         if (editingApp) {
             actions.updateApp(editingApp.key, { key, label: appFormData.label.trim() });
         } else {
-            // Check if key already exists
             if (apps.some(a => a.key === key)) {
                 alert('An app with this key already exists.');
                 return;
@@ -158,7 +167,6 @@ export default function Settings() {
         };
         reader.readAsText(file);
 
-        // Reset file input
         if (fileInputRef.current) {
             fileInputRef.current.value = '';
         }
@@ -206,7 +214,7 @@ export default function Settings() {
                                         Modules
                                     </h3>
                                     <p className="settings-section-subtitle">
-                                        Manage project modules (e.g., Authentication, Accounts, Transfers)
+                                        Manage project modules with schedule dates for assignment availability
                                     </p>
                                 </div>
                                 <button className="btn btn-primary btn-sm" onClick={handleAddModule}>
@@ -231,16 +239,14 @@ export default function Settings() {
                                             <div className="settings-item-info">
                                                 <div className="settings-item-name">{module.name}</div>
                                                 <div className="settings-item-meta">
-                                                    <span
-                                                        style={{
-                                                            display: 'inline-block',
-                                                            width: '12px',
-                                                            height: '12px',
-                                                            borderRadius: '3px',
-                                                            backgroundColor: module.color
-                                                        }}
-                                                    />
-                                                    <span>{module.color}</span>
+                                                    <FiCalendar size={12} />
+                                                    {module.startDate && module.endDate ? (
+                                                        <span>
+                                                            {format(parseISO(module.startDate), 'MMM d')} – {format(parseISO(module.endDate), 'MMM d, yyyy')}
+                                                        </span>
+                                                    ) : (
+                                                        <span style={{ fontStyle: 'italic' }}>No schedule</span>
+                                                    )}
                                                     {module.designLink && (
                                                         <>
                                                             <span>•</span>
@@ -298,7 +304,7 @@ export default function Settings() {
                                         Apps
                                     </h3>
                                     <p className="settings-section-subtitle">
-                                        Manage target applications (e.g., ENBD X, EI+, LivX)
+                                        Manage target applications for feature availability tracking
                                     </p>
                                 </div>
                                 <button className="btn btn-primary btn-sm" onClick={handleAddApp}>
@@ -357,7 +363,7 @@ export default function Settings() {
                                 <div className="empty-state settings-empty">
                                     <FiGrid className="empty-state-icon" />
                                     <h3 className="empty-state-title">No apps yet</h3>
-                                    <p className="empty-state-text">Add apps to track feature status across platforms</p>
+                                    <p className="empty-state-text">Add apps to track feature availability</p>
                                     <button className="btn btn-primary mt-4" onClick={handleAddApp}>
                                         <FiPlus size={18} />
                                         Add App
@@ -501,6 +507,32 @@ export default function Settings() {
                         </div>
                     </div>
 
+                    <div className="settings-form-row">
+                        <div className="form-group">
+                            <label className="form-label">Start Date</label>
+                            <input
+                                type="date"
+                                className="form-input"
+                                value={moduleFormData.startDate}
+                                onChange={(e) => setModuleFormData({ ...moduleFormData, startDate: e.target.value })}
+                            />
+                        </div>
+
+                        <div className="form-group">
+                            <label className="form-label">End Date</label>
+                            <input
+                                type="date"
+                                className="form-input"
+                                value={moduleFormData.endDate}
+                                onChange={(e) => setModuleFormData({ ...moduleFormData, endDate: e.target.value })}
+                                min={moduleFormData.startDate}
+                            />
+                        </div>
+                    </div>
+                    <span className="form-hint">
+                        Schedule dates are used to calculate engineer availability in Assignments
+                    </span>
+
                     <div className="form-group">
                         <label className="form-label">Design Link (optional)</label>
                         <input
@@ -510,7 +542,6 @@ export default function Settings() {
                             value={moduleFormData.designLink}
                             onChange={(e) => setModuleFormData({ ...moduleFormData, designLink: e.target.value })}
                         />
-                        <span className="form-hint">Link to Figma, Sketch, or other design files</span>
                     </div>
                 </form>
             </Modal>

@@ -1,41 +1,45 @@
 // Data versioning and migration utilities
 // Increment DATA_VERSION when making schema changes
 
-export const DATA_VERSION = 3;
+export const DATA_VERSION = 4;
 export const STORAGE_KEY = 'rebranding_project_manager_data';
 
 // Default data structure
 export const getDefaultData = () => ({
     version: DATA_VERSION,
     members: [
-        { id: 'member-1', name: 'Ahmed Hassan', role: 'iOS Engineer' },
-        { id: 'member-2', name: 'Sara Khan', role: 'iOS Engineer' },
-        { id: 'member-3', name: 'Mohammed Ali', role: 'Android Engineer' },
-        { id: 'member-4', name: 'Fatima Noor', role: 'Android Engineer' },
-        { id: 'member-5', name: 'Omar Rashid', role: 'QA Engineer' },
+        { id: 'member-1', name: 'Ahmed Hassan', role: 'iOS Engineer', platform: 'ios' },
+        { id: 'member-2', name: 'Sara Khan', role: 'iOS Engineer', platform: 'ios' },
+        { id: 'member-3', name: 'Mohammed Ali', role: 'Android Engineer', platform: 'android' },
+        { id: 'member-4', name: 'Fatima Noor', role: 'Android Engineer', platform: 'android' },
+        { id: 'member-5', name: 'Omar Rashid', role: 'QA Engineer', platform: 'qa' },
     ],
     features: [
-        { id: 'feature-1', name: 'Login & Authentication', module: 'module-1', status: { enbd_x: 'done', ei_plus: 'testing', liv_x: 'dev' } },
-        { id: 'feature-2', name: 'Biometric Login', module: 'module-1', status: { enbd_x: 'done', ei_plus: 'done', liv_x: 'pending' } },
-        { id: 'feature-3', name: 'Account Summary', module: 'module-2', status: { enbd_x: 'testing', ei_plus: 'dev', liv_x: 'pending' } },
-        { id: 'feature-4', name: 'Transaction History', module: 'module-2', status: { enbd_x: 'dev', ei_plus: 'pending', liv_x: 'na' } },
-        { id: 'feature-5', name: 'Fund Transfer', module: 'module-3', status: { enbd_x: 'pending', ei_plus: 'pending', liv_x: 'pending' } },
+        { id: 'feature-1', name: 'Login & Authentication', description: 'User login with credentials', module: 'module-1', availability: { enbd_x: true, ei_plus: true, liv_x: true } },
+        { id: 'feature-2', name: 'Biometric Login', description: 'Face ID and Touch ID support', module: 'module-1', availability: { enbd_x: true, ei_plus: true, liv_x: false } },
+        { id: 'feature-3', name: 'Account Summary', description: 'View account balances and details', module: 'module-2', availability: { enbd_x: true, ei_plus: true, liv_x: true } },
+        { id: 'feature-4', name: 'Transaction History', description: 'View past transactions', module: 'module-2', availability: { enbd_x: true, ei_plus: false, liv_x: false } },
+        { id: 'feature-5', name: 'Fund Transfer', description: 'Transfer money between accounts', module: 'module-3', availability: { enbd_x: true, ei_plus: true, liv_x: true } },
+    ],
+    featureStatus: [
+        { id: 'status-1', featureId: 'feature-1', status: 'in-progress', startDate: '2026-01-06', completedDate: null, notes: 'Working on UI migration' },
+        { id: 'status-2', featureId: 'feature-3', status: 'pending', startDate: null, completedDate: null, notes: '' },
     ],
     releases: [
         { id: 'release-1', version: 'v2.0.0', uatStart: '2026-01-15', uatEnd: '2026-01-31', goLiveDate: '2026-02-15' },
         { id: 'release-2', version: 'v2.1.0', uatStart: '2026-02-15', uatEnd: '2026-02-28', goLiveDate: '2026-03-15' },
     ],
     assignments: [
-        { id: 'assign-1', module: 'module-1', memberId: 'member-1', startDate: '2026-01-06', dueDate: '2026-01-20', testDueDate: '2026-01-25', status: 'in-progress', platform: 'ios' },
-        { id: 'assign-2', module: 'module-1', memberId: 'member-3', startDate: '2026-01-06', dueDate: '2026-01-22', testDueDate: '2026-01-27', status: 'in-progress', platform: 'android' },
-        { id: 'assign-3', module: 'module-2', memberId: 'member-2', startDate: '2026-01-20', dueDate: '2026-02-05', testDueDate: '2026-02-10', status: 'pending', platform: 'ios' },
+        { id: 'assign-1', module: 'module-1', memberId: 'member-1', platform: 'ios', status: 'in-progress' },
+        { id: 'assign-2', module: 'module-1', memberId: 'member-3', platform: 'android', status: 'in-progress' },
+        { id: 'assign-3', module: 'module-2', memberId: 'member-2', platform: 'ios', status: 'pending' },
     ],
     modules: [
-        { id: 'module-1', name: 'Authentication', icon: 'FiShield', color: '#3b82f6', designLink: '' },
-        { id: 'module-2', name: 'Accounts', icon: 'FiCreditCard', color: '#10b981', designLink: '' },
-        { id: 'module-3', name: 'Transfers', icon: 'FiSend', color: '#8b5cf6', designLink: '' },
-        { id: 'module-4', name: 'Payments', icon: 'FiDollarSign', color: '#f59e0b', designLink: '' },
-        { id: 'module-5', name: 'Cards', icon: 'FiCreditCard', color: '#ef4444', designLink: '' },
+        { id: 'module-1', name: 'Authentication', icon: 'FiShield', color: '#3b82f6', designLink: '', startDate: '2026-01-06', endDate: '2026-01-25' },
+        { id: 'module-2', name: 'Accounts', icon: 'FiCreditCard', color: '#10b981', designLink: '', startDate: '2026-01-20', endDate: '2026-02-10' },
+        { id: 'module-3', name: 'Transfers', icon: 'FiSend', color: '#8b5cf6', designLink: '', startDate: '2026-02-01', endDate: '2026-02-20' },
+        { id: 'module-4', name: 'Payments', icon: 'FiDollarSign', color: '#f59e0b', designLink: '', startDate: '2026-02-15', endDate: '2026-03-05' },
+        { id: 'module-5', name: 'Cards', icon: 'FiCreditCard', color: '#ef4444', designLink: '', startDate: '2026-03-01', endDate: '2026-03-20' },
     ],
     apps: [
         { key: 'enbd_x', label: 'ENBD X' },
@@ -46,13 +50,92 @@ export const getDefaultData = () => ({
 
 // Migration functions - add new migrations here when changing schema
 const migrations = {
-    // Example migration from v1 to v2:
-    // 1: (data) => {
-    //   return { ...data, newField: 'default', version: 2 };
-    // },
-    // 2: (data) => {
-    //   return { ...data, anotherField: [], version: 3 };
-    // },
+    // Migration from v3 to v4
+    3: (data) => {
+        // Convert feature status to availability
+        const features = (data.features || []).map(feature => {
+            const availability = {};
+            const oldStatus = feature.status || {};
+
+            // Convert status to availability (any status except 'na' means enabled)
+            Object.keys(oldStatus).forEach(appKey => {
+                availability[appKey] = oldStatus[appKey] !== 'na';
+            });
+
+            return {
+                id: feature.id,
+                name: feature.name,
+                description: feature.description || '',
+                module: feature.module,
+                availability,
+            };
+        });
+
+        // Create featureStatus entries for features that were in progress
+        const featureStatus = [];
+        (data.features || []).forEach(feature => {
+            const oldStatus = feature.status || {};
+            const hasProgress = Object.values(oldStatus).some(s => s === 'dev' || s === 'testing' || s === 'done');
+
+            if (hasProgress) {
+                const allDone = Object.values(oldStatus).every(s => s === 'done' || s === 'na');
+                const anyTesting = Object.values(oldStatus).some(s => s === 'testing');
+
+                let status = 'pending';
+                if (allDone) status = 'completed';
+                else if (anyTesting) status = 'testing';
+                else status = 'in-progress';
+
+                featureStatus.push({
+                    id: `status-${feature.id}`,
+                    featureId: feature.id,
+                    status,
+                    startDate: null,
+                    completedDate: allDone ? new Date().toISOString().split('T')[0] : null,
+                    notes: '',
+                });
+            }
+        });
+
+        // Add dates to modules
+        const modules = (data.modules || []).map((module, index) => ({
+            ...module,
+            startDate: module.startDate || new Date().toISOString().split('T')[0],
+            endDate: module.endDate || new Date(Date.now() + (14 + index * 7) * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+        }));
+
+        // Add platform to members
+        const members = (data.members || []).map(member => {
+            let platform = 'both';
+            const role = (member.role || '').toLowerCase();
+            if (role.includes('ios')) platform = 'ios';
+            else if (role.includes('android')) platform = 'android';
+            else if (role.includes('qa')) platform = 'qa';
+
+            return { ...member, platform };
+        });
+
+        // Simplify assignments (remove dates, they come from modules now)
+        const assignments = (data.assignments || []).map(a => ({
+            id: a.id,
+            module: a.module,
+            memberId: a.memberId,
+            platform: a.platform,
+            status: a.status || 'pending',
+        }));
+
+        return {
+            ...data,
+            version: 4,
+            members,
+            features,
+            featureStatus,
+            releases: data.releases || [],
+            assignments,
+            modules,
+            apps: data.apps || [],
+        };
+    },
 };
 
 /**
@@ -131,6 +214,7 @@ export const ensureDataIntegrity = (data) => {
         version: data.version || DATA_VERSION,
         members: Array.isArray(data.members) ? data.members : defaults.members,
         features: Array.isArray(data.features) ? data.features : defaults.features,
+        featureStatus: Array.isArray(data.featureStatus) ? data.featureStatus : [],
         releases: Array.isArray(data.releases) ? data.releases : defaults.releases,
         assignments: Array.isArray(data.assignments) ? data.assignments : defaults.assignments,
         modules: Array.isArray(data.modules) ? data.modules : defaults.modules,
