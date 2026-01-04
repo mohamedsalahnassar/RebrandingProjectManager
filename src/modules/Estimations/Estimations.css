@@ -1,0 +1,56 @@
+.estimations {
+    max-width: 1400px;
+}
+
+.estimation-header {
+    text-align: center;
+}
+
+.estimation-cell {
+    text-align: center;
+    padding: var(--spacing-sm) !important;
+}
+
+.estimation-input {
+    width: 70px;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-sm);
+    color: var(--color-text-primary);
+    font-size: 0.875rem;
+    text-align: center;
+    font-family: var(--font-family);
+    transition: all var(--transition-fast);
+}
+
+.estimation-input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+}
+
+.estimation-input::placeholder {
+    color: var(--color-text-muted);
+}
+
+.estimation-na {
+    font-size: 0.75rem;
+    opacity: 0.5;
+}
+
+.totals-row {
+    background: rgba(79, 70, 229, 0.1);
+    font-weight: var(--font-weight-semibold);
+}
+
+.totals-row td {
+    border-bottom: none !important;
+    padding: var(--spacing-md) !important;
+}
+
+.total-value {
+    font-size: 1.125rem;
+    font-weight: var(--font-weight-bold);
+    color: var(--color-primary);
+}

@@ -1,0 +1,17 @@
+.features-catalog {
+    max-width: 1400px;
+}
+
+.add-row {
+    background: rgba(79, 70, 229, 0.1);
+}
+
+.add-row td {
+    padding: var(--spacing-sm) var(--spacing-md);
+}
+
+.add-row .form-input,
+.add-row .form-select {
+    padding: var(--spacing-sm);
+    font-size: 0.875rem;
+}

@@ -1,0 +1,96 @@
+.dashboard {
+    max-width: 1400px;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--spacing-lg);
+}
+
+.dashboard-grid>.glass-card:last-child {
+    grid-column: span 2;
+}
+
+/* Module Progress */
+.module-progress-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-lg);
+}
+
+.module-progress-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+}
+
+.module-progress-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.module-progress-percent {
+    font-size: 0.875rem;
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+}
+
+.module-progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+}
+
+/* Team Workload */
+.team-workload-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
+
+.team-workload-item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    padding: var(--spacing-sm);
+    border-radius: var(--border-radius-md);
+    transition: background var(--transition-fast);
+}
+
+.team-workload-item:hover {
+    background: var(--color-surface-hover);
+}
+
+.team-workload-info {
+    flex: 1;
+}
+
+.team-workload-name {
+    font-weight: var(--font-weight-medium);
+    font-size: 0.9375rem;
+}
+
+.team-workload-role {
+    font-size: 0.8125rem;
+    color: var(--color-text-secondary);
+}
+
+.team-workload-stats {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-grid>.glass-card:last-child {
+        grid-column: span 1;
+    }
+}
