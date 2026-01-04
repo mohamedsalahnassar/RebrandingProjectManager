@@ -83,9 +83,16 @@ Refer to the `Design_Guidlines/` folder for visual style references:
 ## Core Modules
 
 ### 1. Executive Dashboard (`/`)
--   **Purpose**: Instant health check and risk identification.
--   **KPIs**: Total Features Tracked, In Progress, Completed, Pending Start.
--   **Visualizations**: Module Progress Bars, Team Workload Overview (Top 5 busiest), At Risk Modules Table.
+-   **Purpose**: Instant health check, risk identification, and project insights.
+-   **KPIs**: Total Features Tracked, Team Members, Modules (displayed as large numbers).
+-   **Widgets**:
+    1. **Status Progress Bar**: Segmented horizontal bar showing Completed/In Progress/Pending percentages.
+    2. **Circular Progress Tracker**: SVG circular progress showing overall project completion with Done/Active/Pending counts.
+    3. **Module Progress**: List of modules with progress bars and feature counts.
+    4. **Upcoming Releases**: Timeline view showing next releases with Go-Live and UAT dates.
+    5. **Team Workload**: Top 5 busiest team members with assignment counts.
+    6. **Recent Activity**: Feed of recently updated features with status badges.
+    7. **At-Risk Modules**: Modules under 25% completion or with no features.
 
 ---
 

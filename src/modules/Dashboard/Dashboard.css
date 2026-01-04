@@ -2,14 +2,169 @@
     max-width: 1400px;
 }
 
+/* Progress Section */
+.dashboard-progress-section {
+    margin-bottom: var(--spacing-xl);
+}
+
+.progress-labels {
+    display: flex;
+    margin-bottom: var(--spacing-sm);
+}
+
+.progress-label {
+    min-width: 0;
+}
+
+.progress-label .label-text {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--color-text-secondary);
+    padding-left: var(--spacing-md);
+}
+
+/* Stats Row */
+.dashboard-stats {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--spacing-2xl);
+    margin-bottom: var(--spacing-xl);
+}
+
+.kpi-stat {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    cursor: pointer;
+}
+
+.kpi-stat:hover .kpi-stat-icon {
+    transform: scale(1.1);
+}
+
+.kpi-stat-icon {
+    font-size: 1.75rem;
+    transition: transform var(--transition-normal);
+}
+
+.kpi-stat-value {
+    font-size: 3.5rem;
+    font-weight: var(--font-weight-regular);
+    letter-spacing: -0.025em;
+    line-height: 1;
+    color: var(--color-text-primary);
+}
+
+.kpi-stat-label {
+    font-size: 0.875rem;
+    color: var(--color-text-secondary);
+    align-self: flex-end;
+    margin-bottom: 8px;
+}
+
+/* Grid */
 .dashboard-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: var(--spacing-lg);
 }
 
-.dashboard-grid>.glass-card:last-child {
-    grid-column: span 2;
+@media (max-width: 1200px) {
+    .dashboard-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 800px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-stats {
+        justify-content: center;
+        gap: var(--spacing-xl);
+    }
+
+    .kpi-stat-value {
+        font-size: 2.5rem;
+    }
+}
+
+/* Circular Progress Card */
+.progress-circle-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.progress-circle-container {
+    display: flex;
+    justify-content: center;
+    padding: var(--spacing-md) 0;
+}
+
+.progress-circle {
+    position: relative;
+    width: 160px;
+    height: 160px;
+}
+
+.progress-circle-svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+
+.progress-circle-fill {
+    transition: stroke-dashoffset 1s ease-out;
+}
+
+.progress-circle-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.progress-circle-value {
+    font-size: 2rem;
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-primary);
+    letter-spacing: -0.025em;
+}
+
+.progress-circle-label {
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+}
+
+.progress-circle-stats {
+    display: flex;
+    justify-content: space-around;
+    padding-top: var(--spacing-md);
+    border-top: 1px solid rgba(0, 0, 0, 0.06);
+    margin-top: auto;
+}
+
+.progress-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.progress-stat-value {
+    font-size: 1.25rem;
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+}
+
+.progress-stat-label {
+    font-size: 0.6875rem;
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
 }
 
 /* Module Progress */
@@ -31,66 +186,200 @@
     justify-content: space-between;
 }
 
-.module-progress-percent {
+.module-progress-pct {
     font-size: 0.875rem;
     font-weight: var(--font-weight-semibold);
     color: var(--color-text-primary);
 }
 
-.module-progress-meta {
-    display: flex;
-    justify-content: space-between;
+.module-progress-count {
     font-size: 0.75rem;
     color: var(--color-text-muted);
 }
 
-/* Team Workload */
-.team-workload-list {
+/* Upcoming Releases */
+.releases-timeline {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-md);
 }
 
-.team-workload-item {
+.release-timeline-item {
+    display: flex;
+    gap: var(--spacing-md);
+}
+
+.release-timeline-marker {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.release-marker-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    box-shadow: 0 0 0 4px rgba(244, 208, 63, 0.2);
+}
+
+.release-marker-line {
+    width: 2px;
+    flex: 1;
+    background: rgba(0, 0, 0, 0.08);
+    margin-top: var(--spacing-xs);
+}
+
+.release-timeline-content {
+    flex: 1;
+    padding-bottom: var(--spacing-md);
+}
+
+.release-timeline-version {
+    font-size: 1rem;
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+    margin-bottom: 2px;
+}
+
+.release-timeline-date {
+    font-size: 0.8125rem;
+    color: var(--color-text-primary);
+}
+
+.release-timeline-uat {
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+}
+
+/* Workload */
+.workload-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
+
+.workload-item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    padding: var(--spacing-sm);
+    border-radius: var(--border-radius-lg);
+    transition: all var(--transition-normal);
+}
+
+.workload-item:hover {
+    background: rgba(0, 0, 0, 0.03);
+}
+
+.workload-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.workload-count {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    min-width: 48px;
+}
+
+.workload-number {
+    font-size: 1.25rem;
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+}
+
+.workload-label {
+    font-size: 0.625rem;
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+/* Activity */
+.activity-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+}
+
+.activity-item {
     display: flex;
     align-items: center;
     gap: var(--spacing-md);
     padding: var(--spacing-sm);
     border-radius: var(--border-radius-md);
+    transition: all var(--transition-normal);
+}
+
+.activity-item:hover {
+    background: rgba(0, 0, 0, 0.02);
+    transform: translateX(4px);
+}
+
+.activity-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: var(--font-weight-medium);
+    background: rgba(0, 0, 0, 0.05);
+    color: var(--color-text-muted);
+    flex-shrink: 0;
+}
+
+.activity-icon.completed {
+    background: var(--color-accent);
+    color: var(--color-text-primary);
+}
+
+.activity-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.activity-title {
+    font-size: 0.875rem;
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.activity-meta {
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+}
+
+/* At Risk */
+.at-risk-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
+
+.at-risk-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--spacing-sm);
+    border-radius: var(--border-radius-md);
     transition: background var(--transition-fast);
 }
 
-.team-workload-item:hover {
-    background: var(--color-surface-hover);
+.at-risk-item:hover {
+    background: rgba(239, 68, 68, 0.05);
 }
 
-.team-workload-info {
-    flex: 1;
-}
-
-.team-workload-name {
-    font-weight: var(--font-weight-medium);
-    font-size: 0.9375rem;
-}
-
-.team-workload-role {
+.at-risk-reason {
     font-size: 0.8125rem;
-    color: var(--color-text-secondary);
-}
-
-.team-workload-stats {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-sm);
-}
-
-/* Responsive */
-@media (max-width: 1200px) {
-    .dashboard-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .dashboard-grid>.glass-card:last-child {
-        grid-column: span 1;
-    }
+    color: var(--color-error);
 }
