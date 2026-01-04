@@ -16,6 +16,7 @@ const ACTIONS = {
     UPDATE_FEATURE: 'UPDATE_FEATURE',
     DELETE_FEATURE: 'DELETE_FEATURE',
     UPDATE_FEATURE_AVAILABILITY: 'UPDATE_FEATURE_AVAILABILITY',
+    UPDATE_FEATURE_ESTIMATION: 'UPDATE_FEATURE_ESTIMATION',
     // Feature Status
     ADD_FEATURE_STATUS: 'ADD_FEATURE_STATUS',
     UPDATE_FEATURE_STATUS: 'UPDATE_FEATURE_STATUS',
@@ -97,6 +98,22 @@ function projectReducer(state, action) {
                 features: state.features.map(f =>
                     f.id === action.payload.featureId
                         ? { ...f, availability: { ...f.availability, [action.payload.appKey]: action.payload.enabled } }
+                        : f
+                ),
+            };
+
+        case ACTIONS.UPDATE_FEATURE_ESTIMATION:
+            return {
+                ...state,
+                features: state.features.map(f =>
+                    f.id === action.payload.featureId
+                        ? {
+                            ...f,
+                            estimations: {
+                                ...(f.estimations || {}),
+                                [action.payload.appKey]: action.payload.value
+                            }
+                        }
                         : f
                 ),
             };
@@ -266,6 +283,8 @@ export function ProjectProvider({ children }) {
         deleteFeature: useCallback((id) => dispatch({ type: ACTIONS.DELETE_FEATURE, payload: id }), []),
         updateFeatureAvailability: useCallback((featureId, appKey, enabled) =>
             dispatch({ type: ACTIONS.UPDATE_FEATURE_AVAILABILITY, payload: { featureId, appKey, enabled } }), []),
+        updateFeatureEstimation: useCallback((featureId, appKey, value) =>
+            dispatch({ type: ACTIONS.UPDATE_FEATURE_ESTIMATION, payload: { featureId, appKey, value } }), []),
 
         // Feature Status
         addFeatureStatus: useCallback((status) => dispatch({ type: ACTIONS.ADD_FEATURE_STATUS, payload: status }), []),
@@ -366,6 +385,37 @@ export function ProjectProvider({ children }) {
 
         // Get app by key
         getAppByKey: useCallback((key) => state.apps.find(a => a.key === key), [state.apps]),
+
+        // Get member's conflicting assignments for a module
+        getMemberConflicts: useCallback((memberId, moduleId) => {
+            const module = state.modules.find(m => m.id === moduleId);
+            if (!module || !module.startDate || !module.endDate) return [];
+
+            const moduleStart = new Date(module.startDate);
+            const moduleEnd = new Date(module.endDate);
+
+            return state.assignments
+                .filter(a => a.memberId === memberId)
+                .map(a => {
+                    const assignedModule = state.modules.find(m => m.id === a.module);
+                    if (!assignedModule || !assignedModule.startDate || !assignedModule.endDate) return null;
+
+                    const aStart = new Date(assignedModule.startDate);
+                    const aEnd = new Date(assignedModule.endDate);
+
+                    // Check for overlap
+                    if (moduleStart <= aEnd && moduleEnd >= aStart) {
+                        return {
+                            moduleName: assignedModule.name,
+                            moduleColor: assignedModule.color,
+                            startDate: assignedModule.startDate,
+                            endDate: assignedModule.endDate,
+                        };
+                    }
+                    return null;
+                })
+                .filter(Boolean);
+        }, [state.assignments, state.modules]),
     };
 
     // Computed statistics

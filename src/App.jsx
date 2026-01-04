@@ -10,7 +10,8 @@ import {
   FiSettings,
   FiMenu,
   FiX,
-  FiActivity
+  FiActivity,
+  FiClock
 } from 'react-icons/fi';
 import { useState } from 'react';
 
@@ -18,6 +19,7 @@ import { useState } from 'react';
 import Dashboard from './modules/Dashboard/Dashboard';
 import FeatureCatalog from './modules/FeatureCatalog/FeatureCatalog';
 import FeatureStatus from './modules/FeatureStatus/FeatureStatus';
+import Estimations from './modules/Estimations/Estimations';
 import Assignments from './modules/Assignments/Assignments';
 import TeamManager from './modules/TeamManager/TeamManager';
 import ReleaseManager from './modules/ReleaseManager/ReleaseManager';
@@ -28,6 +30,7 @@ const navItems = [
   { path: '/', icon: FiHome, label: 'Dashboard' },
   { path: '/features', icon: FiGrid, label: 'Features' },
   { path: '/status', icon: FiActivity, label: 'Status' },
+  { path: '/estimations', icon: FiClock, label: 'Estimations' },
   { path: '/assignments', icon: FiLayers, label: 'Assignments' },
   { path: '/team', icon: FiUsers, label: 'Team' },
   { path: '/releases', icon: FiCalendar, label: 'Releases' },
@@ -44,6 +47,7 @@ const getPageTitle = (pathname) => {
     '/': 'Dashboard',
     '/features': 'Features Catalog',
     '/status': 'Feature Status',
+    '/estimations': 'Estimations',
     '/assignments': 'Assignments Matrix',
     '/team': 'Team Manager',
     '/releases': 'Release Manager',
@@ -131,6 +135,7 @@ export default function App() {
               <Route path="/" element={<Dashboard />} />
               <Route path="/features" element={<FeatureCatalog />} />
               <Route path="/status" element={<FeatureStatus />} />
+              <Route path="/estimations" element={<Estimations />} />
               <Route path="/assignments" element={<Assignments />} />
               <Route path="/team" element={<TeamManager />} />
               <Route path="/releases" element={<ReleaseManager />} />

@@ -29,7 +29,7 @@
 
 .feature-table {
     width: 100%;
-    min-width: 800px;
+    min-width: 900px;
 }
 
 .feature-table th {
@@ -37,6 +37,11 @@
     top: 0;
     background: var(--bg-tertiary);
     z-index: 10;
+}
+
+/* Inline edit cells */
+.feature-table td {
+    vertical-align: middle;
 }
 
 .feature-name-cell {
@@ -122,11 +127,51 @@
     opacity: 1;
 }
 
-/* Modal Form */
-.feature-form {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-4);
+/* Quick Add Row */
+.quick-add-row {
+    background: var(--bg-tertiary);
+}
+
+.quick-add-row td {
+    padding: var(--spacing-3);
+}
+
+.quick-add-input {
+    width: 100%;
+    padding: var(--spacing-2);
+    background: var(--bg-secondary);
+    border: 1px dashed var(--border-glass);
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+    font-size: var(--font-size-sm);
+    transition: all var(--transition-base);
+}
+
+.quick-add-input:focus {
+    border-style: solid;
+    border-color: var(--color-primary);
+    outline: none;
+    box-shadow: 0 0 0 3px var(--color-primary-glow);
+}
+
+.quick-add-input::placeholder {
+    color: var(--text-muted);
+}
+
+.quick-add-select {
+    width: 100%;
+    padding: var(--spacing-2);
+    background: var(--bg-secondary);
+    border: 1px dashed var(--border-glass);
+    border-radius: var(--radius-md);
+    color: var(--text-tertiary);
+    font-size: var(--font-size-sm);
+}
+
+.quick-add-select:focus {
+    border-style: solid;
+    border-color: var(--color-primary);
+    outline: none;
 }
 
 /* Empty State */
@@ -149,5 +194,9 @@
     .feature-filter-select,
     .feature-search {
         min-width: 100%;
+    }
+
+    .feature-actions {
+        opacity: 1;
     }
 }

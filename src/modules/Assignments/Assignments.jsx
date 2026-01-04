@@ -2,6 +2,7 @@ import React from 'react';
 import { useState, useRef } from 'react';
 import { useProject } from '../../context/ProjectContext';
 import EngineerPicker from '../../components/common/EngineerPicker';
+import InlineEdit from '../../components/common/InlineEdit';
 import {
     FiPlus,
     FiTrash2,
@@ -54,6 +55,11 @@ export default function Assignments() {
         actions.deleteAssignment(assignmentId);
     };
 
+    // Update module date
+    const handleUpdateModuleDate = (moduleId, field, value) => {
+        actions.updateModule({ id: moduleId, [field]: value });
+    };
+
     // Get initials
     const getInitials = (name) => {
         return name
@@ -74,6 +80,16 @@ export default function Assignments() {
         if (!pickerOpen) return null;
         const key = `${pickerOpen.moduleId}-${pickerOpen.platform}`;
         return { current: addButtonRefs.current[key] };
+    };
+
+    // Format date for display
+    const formatDateDisplay = (dateStr) => {
+        if (!dateStr) return 'Set date';
+        try {
+            return format(parseISO(dateStr), 'MMM d, yyyy');
+        } catch {
+            return dateStr;
+        }
     };
 
     return (
@@ -126,13 +142,23 @@ export default function Assignments() {
                                             <FiCalendar size={12} style={{ marginRight: '4px' }} />
                                             Schedule
                                         </span>
-                                        {module.startDate && module.endDate ? (
-                                            <span>
-                                                {format(parseISO(module.startDate), 'MMM d')} – {format(parseISO(module.endDate), 'MMM d')}
-                                            </span>
-                                        ) : (
-                                            <span style={{ fontStyle: 'italic' }}>No dates set</span>
-                                        )}
+                                        <div className="module-dates-inline">
+                                            <InlineEdit
+                                                type="date"
+                                                value={module.startDate || ''}
+                                                onSave={(val) => handleUpdateModuleDate(module.id, 'startDate', val)}
+                                                displayValue={formatDateDisplay(module.startDate)}
+                                                placeholder="Start date"
+                                            />
+                                            <span className="date-separator">–</span>
+                                            <InlineEdit
+                                                type="date"
+                                                value={module.endDate || ''}
+                                                onSave={(val) => handleUpdateModuleDate(module.id, 'endDate', val)}
+                                                displayValue={formatDateDisplay(module.endDate)}
+                                                placeholder="End date"
+                                            />
+                                        </div>
                                     </div>
                                 </div>
 

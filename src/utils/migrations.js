@@ -1,7 +1,7 @@
 // Data versioning and migration utilities
 // Increment DATA_VERSION when making schema changes
 
-export const DATA_VERSION = 4;
+export const DATA_VERSION = 5;
 export const STORAGE_KEY = 'rebranding_project_manager_data';
 
 // Default data structure
@@ -15,11 +15,11 @@ export const getDefaultData = () => ({
         { id: 'member-5', name: 'Omar Rashid', role: 'QA Engineer', platform: 'qa' },
     ],
     features: [
-        { id: 'feature-1', name: 'Login & Authentication', description: 'User login with credentials', module: 'module-1', availability: { enbd_x: true, ei_plus: true, liv_x: true } },
-        { id: 'feature-2', name: 'Biometric Login', description: 'Face ID and Touch ID support', module: 'module-1', availability: { enbd_x: true, ei_plus: true, liv_x: false } },
-        { id: 'feature-3', name: 'Account Summary', description: 'View account balances and details', module: 'module-2', availability: { enbd_x: true, ei_plus: true, liv_x: true } },
-        { id: 'feature-4', name: 'Transaction History', description: 'View past transactions', module: 'module-2', availability: { enbd_x: true, ei_plus: false, liv_x: false } },
-        { id: 'feature-5', name: 'Fund Transfer', description: 'Transfer money between accounts', module: 'module-3', availability: { enbd_x: true, ei_plus: true, liv_x: true } },
+        { id: 'feature-1', name: 'Login & Authentication', description: 'User login with credentials', module: 'module-1', availability: { enbd_x: true, ei_plus: true, liv_x: true }, estimations: { enbd_x: 5, ei_plus: 3, liv_x: 3 } },
+        { id: 'feature-2', name: 'Biometric Login', description: 'Face ID and Touch ID support', module: 'module-1', availability: { enbd_x: true, ei_plus: true, liv_x: false }, estimations: { enbd_x: 2, ei_plus: 2, liv_x: null } },
+        { id: 'feature-3', name: 'Account Summary', description: 'View account balances and details', module: 'module-2', availability: { enbd_x: true, ei_plus: true, liv_x: true }, estimations: { enbd_x: 8, ei_plus: 5, liv_x: 5 } },
+        { id: 'feature-4', name: 'Transaction History', description: 'View past transactions', module: 'module-2', availability: { enbd_x: true, ei_plus: false, liv_x: false }, estimations: { enbd_x: 10, ei_plus: null, liv_x: null } },
+        { id: 'feature-5', name: 'Fund Transfer', description: 'Transfer money between accounts', module: 'module-3', availability: { enbd_x: true, ei_plus: true, liv_x: true }, estimations: { enbd_x: 15, ei_plus: 12, liv_x: 10 } },
     ],
     featureStatus: [
         { id: 'status-1', featureId: 'feature-1', status: 'in-progress', startDate: '2026-01-06', completedDate: null, notes: 'Working on UI migration' },
@@ -134,6 +134,20 @@ const migrations = {
             assignments,
             modules,
             apps: data.apps || [],
+        };
+    },
+
+    // Migration from v4 to v5 - Add estimations to features
+    4: (data) => {
+        const features = (data.features || []).map(feature => ({
+            ...feature,
+            estimations: feature.estimations || {},
+        }));
+
+        return {
+            ...data,
+            version: 5,
+            features,
         };
     },
 };

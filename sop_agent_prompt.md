@@ -32,12 +32,25 @@ Build a **premium, high-performance, single-page web application** that allows a
 
 > **"The user should be WOW'd at first glance."**
 
+### Design References
+Refer to the `Design_Guidlines/` folder for visual style references:
+
+| File | Purpose |
+|------|---------|
+| `branding-look&feel-layout.webp` | Overall dark theme, glassmorphism, spacing, typography |
+| `data-tables-layout.webp` | Table styling, inline editing patterns, row hover states |
+| `profiles&assignments.webp` | Profile cards, assignment chips, availability indicators |
+| `Team&progress.webp` | Progress bars, team workload visualization |
+
+### Key Visual Principles
 1.  **Theme**: Dark mode with a "Premium Tech" aesthetic.
 2.  **Visual Style**: **Glassmorphism** (semi-transparent panels with `backdrop-filter: blur`).
 3.  **Micro-Interactions**: Subtle `hover` effects, fade-in animations, and smooth transitions.
 4.  **Colors**: Use a sophisticated color palette. Primary Blue (`#3b82f6`), Accent Violet (`#8b5cf6`), Success Emerald, Warning Amber, Danger Red.
 5.  **Typography**: Use a modern sans-serif like Inter.
-6.  **Modals**: All modals must be **centered**, with a **max-width constraint**, and a backdrop blur. A shared `Modal` component exists for this.
+6.  **Modals**: All modals must be **centered**, with a **max-width constraint**, and a backdrop blur.
+7.  **Inline Editing**: Prefer inline editing for quick updates over nested modals.
+8.  **Spacing**: Use consistent spacing tokens (8px grid system).
 
 ---
 
@@ -45,13 +58,13 @@ Build a **premium, high-performance, single-page web application** that allows a
 
 ### 1. Executive Dashboard (`/`)
 -   **Purpose**: Instant health check and risk identification.
--   **KPIs**: Total Features in Progress, Completed Features, At Risk, Pending Start.
--   **Visualizations**: Module Progress Bars, Team Workload Overview (Top 5 busiest), Risk Table.
+-   **KPIs**: Total Features Tracked, In Progress, Completed, Pending Start.
+-   **Visualizations**: Module Progress Bars, Team Workload Overview (Top 5 busiest), At Risk Modules Table.
 
 ---
 
 ### 2. Features Catalog (`/features`)
--   **Purpose**: A comprehensive catalog of ALL features developed across the Emirates NBD ecosystem. This is NOT about rebranding status—it documents what features exist and which apps have them enabled.
+-   **Purpose**: A comprehensive catalog of ALL features developed across the Emirates NBD ecosystem.
 -   **Data Model**: 
     ```javascript
     { 
@@ -59,57 +72,50 @@ Build a **premium, high-performance, single-page web application** that allows a
       name, 
       description?, 
       module (ID), 
-      availability: { 
-        [appKey]: true | false  // e.g., { enbd_x: true, ei_plus: false, liv_x: true }
-      } 
+      availability: { [appKey]: boolean }
     }
     ```
--   **UI**: 
-    -   Table with columns: Feature Name, Module, and one column per App (ENBD X, EI+, LivX).
-    -   Each app column shows a toggle or checkbox indicating if the feature is **enabled** or **disabled** in that app.
+-   **UI Requirements**:
+    -   **Inline Editing**: Name, description, and module should be editable directly in the table row.
+        -   Click on name/description → Inline text input appears.
+        -   Click on module → Inline dropdown appears.
+        -   Tab key moves to next field, Enter saves, Escape cancels.
+    -   Toggle switches for app availability (ENBD X, EI+, LivX).
     -   Search and filter by module.
-    -   Add/Edit/Delete features.
--   **Key Distinction**: This page answers "What features exist and where are they available?" — NOT "What is the rebranding status?"
+    -   Quick Add row at top of table.
 
 ---
 
 ### 3. Feature Status Tracker (`/status`)
--   **Purpose**: Track the rebranding/migration status of features. A feature is considered complete ONLY when it is fully migrated across ALL target apps and rolled out.
+-   **Purpose**: Track the rebranding/migration status of features holistically.
 -   **Data Model**: 
     ```javascript
     { 
       id, 
-      featureId (reference to Features Catalog), 
+      featureId, 
       status: 'pending' | 'in-progress' | 'testing' | 'completed',
       startDate?,
       completedDate?,
       notes?
     }
     ```
--   **UI**:
-    -   Card or table view showing each feature being tracked.
-    -   Status is a single value (not per-app) since features must be completed holistically.
-    -   Status badge with color coding: Pending (gray), In Progress (blue), Testing (amber), Completed (green).
-    -   Filter by status, module.
-    -   Click to edit status, add notes, set dates.
--   **Key Distinction**: This page answers "What is the migration progress of each feature?" — Progress is tracked as a whole, not per-app.
+-   **UI**: Card view with status selector buttons and date/notes editing.
 
 ---
 
 ### 4. Assignments Matrix (`/assignments`)
--   **Purpose**: Allocate engineers to modules for a given time period with visibility into conflicts.
+-   **Purpose**: Allocate engineers to modules with visibility into conflicts.
 -   **Layout**:
-    -   **No sidebar resource pool.** Instead, the matrix is the primary interface.
-    -   **Main Grid (Matrix)**: Rows = Modules. Columns = `iOS Team` | `Android Team`.
-    -   Each cell (drop zone) contains assigned engineers and a **"+ Add" button**.
--   **Add Engineer Interaction**:
-    -   Clicking the **"+"** icon opens a modal/popover listing all engineers.
-    -   Each engineer shows an **availability indicator** based on the module's configured start/end dates:
-        -   🟢 **Available**: No conflicting assignments during the module's dates.
-        -   🟡 **Partial**: Has some overlapping assignments but not fully booked.
-        -   🔴 **Busy**: Fully booked during the module's dates.
-    -   Selecting an engineer assigns them to that module/platform.
--   **Module Date Configuration**: Each module has `startDate` and `endDate` fields (managed in Settings). Availability is calculated against these dates.
+    -   **Module Rows**: Each row shows module name, **editable inline dates**, and team columns.
+    -   **Inline Date Editing**: Click on module date range → Date pickers appear inline.
+    -   **Team Columns**: `iOS Team` | `Android Team` with assigned engineers and "+" button.
+-   **Engineer Picker (Enhanced)**:
+    -   When clicking "+", show modal with all engineers.
+    -   For each engineer show availability: 🟢 Available, 🟡 Partial, 🔴 Busy.
+    -   **For Partial/Busy engineers**: Show tooltip or inline details with:
+        -   Which module(s) they're assigned to
+        -   Date range of each conflicting assignment
+    -   Availability recalculates when module dates change.
 -   **Data Model for Assignments**:
     ```javascript
     { 
@@ -126,70 +132,176 @@ Build a **premium, high-performance, single-page web application** that allows a
 ### 5. Team Manager (`/team`)
 -   **Purpose**: CRUD for team members.
 -   **Data Model**: `{ id, name, role, email?, platform?: 'ios' | 'android' | 'qa' | 'both' }`
--   **UI**: Card grid view with search and filter by role/platform.
+-   **UI**: Card grid view with search and filter.
 
 ---
 
 ### 6. Release Manager (`/releases`)
 -   **Purpose**: Define release versions with key dates.
 -   **Data Model**: `{ id, version, uatStart, uatEnd, goLiveDate }`
--   **UI**: Release cards with timeline visualization showing UAT period and go-live marker.
+-   **UI**: Release cards with timeline visualization.
 
 ---
 
-### 7. Settings & Data (`/settings`)
+### 7. Estimations (`/estimations`)
+-   **Purpose**: Record man-day effort estimates for each feature per app. For data representation only; does not affect schedules.
+-   **Data Model**:
+    ```javascript
+    // Stored in features.estimations
+    { 
+      [appKey]: number | null  // e.g., { enbd_x: 5, ei_plus: null, liv_x: 3 }
+    }
+    ```
+-   **UI Requirements**:
+    -   Table view listing all features with their details (read-only).
+    -   Columns: Feature Name, Description, Module, then one column per App for estimation input.
+    -   **Only estimation fields are editable** (inline number input).
+    -   Estimation values are optional per app (null if not entered).
+    -   Show module color badge for visual grouping.
+    -   Search and filter by module.
+    -   Display total estimated man-days per app at bottom.
+
+---
+
+### 8. Settings & Data (`/settings`)
 -   **Purpose**: App configuration and data management.
 -   **Tabs**:
-    -   **Modules**: Manage Modules with Name, Icon, Color, Design Link, **Start Date**, and **End Date** (used for assignment availability calculation).
-    -   **Apps**: Manage target Apps (e.g., ENBD X, EI+, LivX).
+    -   **Modules**: Name, Color, Start Date, End Date, Design Link.
+    -   **Apps**: Manage target Apps.
     -   **Data Management**: Export/Import JSON, Reset Data.
 
 ---
 
-## Data Model (v4)
+## Data Model (v5)
 
 ```javascript
-// localStorage key: 'rebranding_project_manager_data'
 {
-  version: 4,
+  version: 5,
   members: [{ id, name, role, email?, platform? }],
   features: [{ 
     id, 
     name, 
     description?, 
-    module: 'module-id', 
-    availability: { enbd_x: true, ei_plus: false, liv_x: true } 
+    module, 
+    availability: { appKey: boolean },
+    estimations: { appKey: number | null }  // NEW: man-day estimates per app
   }],
-  featureStatus: [{
-    id,
-    featureId: 'feature-id',
-    status: 'pending' | 'in-progress' | 'testing' | 'completed',
-    startDate?,
-    completedDate?,
-    notes?
-  }],
+  featureStatus: [{ id, featureId, status, startDate?, completedDate?, notes? }],
   releases: [{ id, version, uatStart, uatEnd, goLiveDate }],
-  assignments: [{ 
-    id, 
-    module: 'module-id', 
-    memberId, 
-    platform: 'ios' | 'android',
-    status 
-  }],
-  modules: [{ 
-    id, 
-    name, 
-    icon, 
-    color, 
-    designLink?, 
-    startDate, 
-    endDate 
-  }],
-  apps: [{ key: 'enbd_x', label: 'ENBD X' }]
+  assignments: [{ id, module, memberId, platform, status }],
+  modules: [{ id, name, icon, color, designLink?, startDate, endDate }],
+  apps: [{ key, label }]
 }
 ```
 
-**Important**: A `migrations.js` utility exists. If you change the schema, increment `DATA_VERSION` and add a migration function.
+---
+
+## Import Data Guide
+
+When importing data from external sources (e.g., Excel), the JSON file must follow this structure:
+
+### Required Structure
+```json
+{
+  "version": 4,
+  "members": [],
+  "features": [],
+  "featureStatus": [],
+  "releases": [],
+  "assignments": [],
+  "modules": [],
+  "apps": []
+}
+```
+
+### Field Specifications
+
+#### Members
+```json
+{
+  "id": "unique-string (use uuid)",
+  "name": "Full Name (required)",
+  "role": "Job Title (required)",
+  "email": "email@example.com (optional)",
+  "platform": "ios | android | qa | both (optional, defaults to 'both')"
+}
+```
+
+#### Modules
+```json
+{
+  "id": "unique-string (use uuid)",
+  "name": "Module Name (required)",
+  "color": "#hex-color (required, e.g. #3b82f6)",
+  "startDate": "YYYY-MM-DD (required)",
+  "endDate": "YYYY-MM-DD (required)",
+  "designLink": "URL (optional)"
+}
+```
+
+#### Features
+```json
+{
+  "id": "unique-string (use uuid)",
+  "name": "Feature Name (required)",
+  "description": "Description (optional)",
+  "module": "module-id (required, must match a module.id)",
+  "availability": {
+    "app_key_1": true,
+    "app_key_2": false
+  }
+}
+```
+
+#### Apps
+```json
+{
+  "key": "lowercase_underscore_key (required, e.g. enbd_x)",
+  "label": "Display Name (required, e.g. ENBD X)"
+}
+```
+
+#### Releases
+```json
+{
+  "id": "unique-string",
+  "version": "v1.0.0 (required)",
+  "uatStart": "YYYY-MM-DD (required)",
+  "uatEnd": "YYYY-MM-DD (required)",
+  "goLiveDate": "YYYY-MM-DD (required)"
+}
+```
+
+#### Assignments
+```json
+{
+  "id": "unique-string",
+  "module": "module-id (required)",
+  "memberId": "member-id (required)",
+  "platform": "ios | android (required)",
+  "status": "pending | in-progress | completed | blocked (required)"
+}
+```
+
+#### Feature Status
+```json
+{
+  "id": "unique-string",
+  "featureId": "feature-id (required)",
+  "status": "pending | in-progress | testing | completed (required)",
+  "startDate": "YYYY-MM-DD (optional)",
+  "completedDate": "YYYY-MM-DD (optional)",
+  "notes": "string (optional)"
+}
+```
+
+### Excel to JSON Conversion Tips
+1. Generate UUIDs for all `id` fields using `crypto.randomUUID()` or similar.
+2. Ensure module IDs are created first, then reference them in features.
+3. Ensure member IDs are created first, then reference them in assignments.
+4. Date format must be `YYYY-MM-DD` (ISO 8601).
+5. Boolean values for availability must be `true` or `false`, not strings.
+6. Validate that all referenced IDs exist before import.
 
 ---
 
@@ -197,37 +309,27 @@ Build a **premium, high-performance, single-page web application** that allows a
 
 ```
 src/
-├── App.jsx                # Main layout, routing, sidebar
-├── index.css              # Global styles, CSS variables, utility classes
+├── App.jsx
+├── index.css
 ├── context/
-│   └── ProjectContext.jsx # Global state management
+│   └── ProjectContext.jsx
 ├── components/
 │   └── common/
-│       ├── Modal.jsx      # Reusable centered modal
-│       └── EngineerPicker.jsx  # Engineer selection with availability
+│       ├── Modal.jsx
+│       ├── EngineerPicker.jsx
+│       └── InlineEdit.jsx
 ├── modules/
 │   ├── Dashboard/
-│   ├── FeaturesCatalog/   # Feature availability catalog
-│   ├── FeatureStatus/     # Rebranding status tracker (NEW)
+│   ├── FeaturesCatalog/
+│   ├── FeatureStatus/
 │   ├── Assignments/
 │   ├── TeamManager/
 │   ├── ReleaseManager/
 │   └── Settings/
 └── utils/
-    ├── migrations.js      # Data versioning & migration logic
-    └── helpers.js         # Shared utilities
+    ├── migrations.js
+    └── helpers.js
 ```
-
----
-
-## How to Start Working
-
-1.  **Read the Context**: Understand the project goal and constraints above.
-2.  **Find the Task**: Check `/Users/mohamednassar/Documents/Projects/RebrandingProjectManager`.
-3.  **Understand State**: Review `ProjectContext.jsx` to see the data shape and available actions.
-4.  **Make Changes**: When editing, follow the styling conventions in `index.css`. Use `.glass-panel`, `.btn`, `.btn-primary`, etc.
-5.  **Test**: Run `npm run dev` and verify visually. Always ensure no console errors.
-6.  **Data Migration**: If you modify the data schema, update `migrations.js`.
 
 ---
 
@@ -235,21 +337,7 @@ src/
 
 -   **No UI regressions.** The app must look premium at all times.
 -   **No full-width modals.** All modals must use the `Modal` component.
--   **No hardcoded Modules/Apps.** These are now dynamic from state.
--   **Preserve existing data.** Test with existing `localStorage` data to ensure migrations don't break.
--   **Features Catalog ≠ Feature Status.** These are distinct concepts and must be separate pages.
--   **Feature completion is holistic.** A feature is not "done" until completed for ALL apps.
-
----
-
-## Module Summary Table
-
-| Route | Module | Purpose |
-|-------|--------|---------|
-| `/` | Dashboard | KPIs, progress overview, risk items |
-| `/features` | Features Catalog | Catalog of all features with per-app availability (enabled/disabled) |
-| `/status` | Feature Status | Rebranding migration progress tracker (single status per feature) |
-| `/assignments` | Assignments Matrix | Engineer allocation with "+" button and availability indicators |
-| `/team` | Team Manager | CRUD for team members |
-| `/releases` | Release Manager | UAT and go-live date tracking |
-| `/settings` | Settings | Modules (with dates), Apps, Data management |
+-   **Inline editing preferred** over modals for quick data entry.
+-   **Features Catalog ≠ Feature Status.** These are distinct concepts.
+-   **Availability recalculation** must happen immediately when dates change.
+-   **Follow Design Guidelines** in `Design_Guidlines/` folder.

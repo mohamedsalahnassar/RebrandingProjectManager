@@ -1,0 +1,64 @@
+.inline-edit-display {
+    display: inline-flex;
+    align-items: center;
+    min-width: 60px;
+    padding: var(--spacing-1) var(--spacing-2);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: all var(--transition-base);
+    border: 1px solid transparent;
+}
+
+.inline-edit-display:hover {
+    background: var(--bg-tertiary);
+    border-color: var(--border-glass-light);
+}
+
+.inline-edit-empty {
+    color: var(--text-muted);
+    font-style: italic;
+}
+
+.inline-edit-input {
+    padding: var(--spacing-1) var(--spacing-2);
+    background: var(--bg-tertiary);
+    border: 1px solid var(--color-primary);
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+    font-size: inherit;
+    font-family: inherit;
+    outline: none;
+    transition: all var(--transition-base);
+    box-shadow: 0 0 0 3px var(--color-primary-glow);
+}
+
+.inline-edit-input:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px var(--color-primary-glow);
+}
+
+.inline-edit-textarea {
+    min-width: 200px;
+    resize: vertical;
+    line-height: 1.4;
+}
+
+.inline-edit-select {
+    min-width: 120px;
+    cursor: pointer;
+}
+
+.inline-edit-date {
+    min-width: 140px;
+}
+
+/* Make input fit container width when inside table */
+td .inline-edit-input {
+    width: 100%;
+    min-width: unset;
+}
+
+td .inline-edit-display {
+    width: 100%;
+    display: block;
+}

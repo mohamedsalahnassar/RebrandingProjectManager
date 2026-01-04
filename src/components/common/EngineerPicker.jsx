@@ -1,7 +1,8 @@
 import React from 'react';
 import { useState, useRef, useEffect } from 'react';
 import { useProject } from '../../context/ProjectContext';
-import { FiUser, FiX, FiCheck } from 'react-icons/fi';
+import { FiUser, FiX, FiCheck, FiCalendar } from 'react-icons/fi';
+import { format, parseISO } from 'date-fns';
 import './EngineerPicker.css';
 
 /**
@@ -118,42 +119,64 @@ export default function EngineerPicker({
                         const isAssigned = assignedMemberIds.has(engineer.id);
                         const availability = selectors.isMemberAvailableForModule(engineer.id, moduleId);
                         const availInfo = getAvailabilityInfo(availability);
+                        const conflicts = selectors.getMemberConflicts(engineer.id, moduleId);
 
                         return (
-                            <button
-                                key={engineer.id}
-                                className={`engineer-picker-item ${isAssigned ? 'engineer-picker-item-assigned' : ''}`}
-                                onClick={() => !isAssigned && onSelect(engineer.id)}
-                                disabled={isAssigned}
-                            >
-                                <div className="engineer-picker-avatar">
-                                    {engineer.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)}
-                                </div>
+                            <div key={engineer.id} className="engineer-picker-item-wrapper">
+                                <button
+                                    className={`engineer-picker-item ${isAssigned ? 'engineer-picker-item-assigned' : ''}`}
+                                    onClick={() => !isAssigned && onSelect(engineer.id)}
+                                    disabled={isAssigned}
+                                >
+                                    <div className="engineer-picker-avatar">
+                                        {engineer.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)}
+                                    </div>
 
-                                <div className="engineer-picker-info">
-                                    <span className="engineer-picker-name">{engineer.name}</span>
-                                    <span className="engineer-picker-role">{engineer.role}</span>
-                                </div>
+                                    <div className="engineer-picker-info">
+                                        <span className="engineer-picker-name">{engineer.name}</span>
+                                        <span className="engineer-picker-role">{engineer.role}</span>
+                                    </div>
 
-                                <div className="engineer-picker-status">
-                                    {isAssigned ? (
-                                        <span className="engineer-picker-assigned">
-                                            <FiCheck size={12} />
-                                            Assigned
-                                        </span>
-                                    ) : (
-                                        <span
-                                            className="engineer-picker-availability"
-                                            style={{
-                                                color: availInfo.color,
-                                                backgroundColor: availInfo.bgColor
-                                            }}
-                                        >
-                                            {availInfo.label}
-                                        </span>
-                                    )}
-                                </div>
-                            </button>
+                                    <div className="engineer-picker-status">
+                                        {isAssigned ? (
+                                            <span className="engineer-picker-assigned">
+                                                <FiCheck size={12} />
+                                                Assigned
+                                            </span>
+                                        ) : (
+                                            <span
+                                                className="engineer-picker-availability"
+                                                style={{
+                                                    color: availInfo.color,
+                                                    backgroundColor: availInfo.bgColor
+                                                }}
+                                            >
+                                                {availInfo.label}
+                                            </span>
+                                        )}
+                                    </div>
+                                </button>
+
+                                {/* Show conflicts for partial/busy engineers */}
+                                {!isAssigned && conflicts.length > 0 && (
+                                    <div className="engineer-picker-conflicts">
+                                        {conflicts.map((conflict, idx) => (
+                                            <div key={idx} className="conflict-item">
+                                                <FiCalendar size={10} />
+                                                <span
+                                                    className="conflict-module"
+                                                    style={{ color: conflict.moduleColor }}
+                                                >
+                                                    {conflict.moduleName}
+                                                </span>
+                                                <span className="conflict-dates">
+                                                    {format(parseISO(conflict.startDate), 'MMM d')} – {format(parseISO(conflict.endDate), 'MMM d')}
+                                                </span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
                         );
                     })
                 ) : (

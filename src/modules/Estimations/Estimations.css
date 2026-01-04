@@ -1,0 +1,172 @@
+.estimations-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--spacing-4);
+    flex-wrap: wrap;
+    gap: var(--spacing-4);
+}
+
+.estimations-filters {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-3);
+    flex-wrap: wrap;
+}
+
+.estimations-search {
+    min-width: 240px;
+}
+
+.estimations-filter-select {
+    min-width: 180px;
+}
+
+/* Estimations Table */
+.estimations-table-container {
+    overflow-x: auto;
+}
+
+.estimations-table {
+    width: 100%;
+    min-width: 900px;
+}
+
+.estimations-table th {
+    position: sticky;
+    top: 0;
+    background: var(--bg-tertiary);
+    z-index: 10;
+}
+
+.estimations-table th.estimation-header {
+    text-align: center;
+    min-width: 100px;
+}
+
+/* Read-only cells */
+.estimation-feature-name {
+    font-weight: var(--font-weight-medium);
+    color: var(--text-primary);
+}
+
+.estimation-feature-desc {
+    font-size: var(--font-size-xs);
+    color: var(--text-tertiary);
+    margin-top: var(--spacing-1);
+}
+
+.estimation-module-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--spacing-1) var(--spacing-2);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+    border-radius: var(--radius-md);
+}
+
+/* Estimation Input Cell */
+.estimation-cell {
+    text-align: center;
+}
+
+.estimation-input-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.estimation-input {
+    width: 60px;
+    padding: var(--spacing-1) var(--spacing-2);
+    text-align: center;
+    background: var(--bg-tertiary);
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+    font-size: var(--font-size-sm);
+    transition: all var(--transition-base);
+}
+
+.estimation-input:hover {
+    border-color: var(--border-glass-light);
+}
+
+.estimation-input:focus {
+    border-color: var(--color-primary);
+    outline: none;
+    box-shadow: 0 0 0 3px var(--color-primary-glow);
+}
+
+.estimation-input::placeholder {
+    color: var(--text-muted);
+}
+
+.estimation-unit {
+    font-size: var(--font-size-xs);
+    color: var(--text-muted);
+    margin-left: var(--spacing-1);
+}
+
+/* Total Row */
+.estimations-totals-row {
+    background: var(--bg-tertiary);
+    font-weight: var(--font-weight-semibold);
+}
+
+.estimations-totals-row td {
+    padding: var(--spacing-3) var(--spacing-4);
+    border-top: 2px solid var(--border-glass);
+}
+
+.total-value {
+    color: var(--color-primary);
+}
+
+/* Summary Cards */
+.estimations-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: var(--spacing-4);
+    margin-bottom: var(--spacing-6);
+}
+
+.summary-card {
+    padding: var(--spacing-4);
+    text-align: center;
+}
+
+.summary-card-value {
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-primary);
+    margin-bottom: var(--spacing-1);
+}
+
+.summary-card-label {
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+}
+
+/* Empty State */
+.estimations-empty {
+    padding: var(--spacing-12) var(--spacing-6);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .estimations-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .estimations-filters {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .estimations-search,
+    .estimations-filter-select {
+        min-width: 100%;
+    }
+}
