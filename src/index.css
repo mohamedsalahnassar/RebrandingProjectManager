@@ -1004,8 +1004,12 @@ body {
 
 .search-input-wrapper {
     position: relative;
-    flex: 1;
-    max-width: 400px;
+    width: 240px;
+    transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.search-input-wrapper:focus-within {
+    width: 480px;
 }
 
 .search-input-wrapper svg {

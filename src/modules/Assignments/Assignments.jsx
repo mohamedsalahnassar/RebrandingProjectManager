@@ -4,7 +4,7 @@ import { formatDate, formatDateRange, getInitials, sortByDate, getDaysInRange, i
 import { format, startOfMonth, endOfMonth, addMonths, eachDayOfInterval, parseISO, isWithinInterval } from 'date-fns';
 import EngineerPicker from '../../components/common/EngineerPicker';
 import InlineEdit from '../../components/common/InlineEdit';
-import { IoAdd, IoCalendar, IoList, IoTrash, IoChevronBack, IoChevronForward } from 'react-icons/io5';
+import { IoAdd, IoCalendar, IoList, IoTrash, IoChevronBack, IoChevronForward, IoWarning } from 'react-icons/io5';
 import './Assignments.css';
 
 export default function Assignments() {
@@ -154,12 +154,42 @@ export default function Assignments() {
                                             <div className="team-column">
                                                 {iosAssignments.map(assignment => {
                                                     const member = getMemberById(assignment.memberId);
-                                                    return member ? (
+                                                    if (!member) return null;
+
+                                                    // Check for conflicts
+                                                    const otherAssignments = assignments.filter(a =>
+                                                        a.memberId === member.id &&
+                                                        a.module !== module.id // Not this module
+                                                    );
+
+                                                    const conflict = otherAssignments.find(a => {
+                                                        const otherMod = modules.find(m => m.id === a.module);
+                                                        if (!otherMod || !otherMod.startDate || !otherMod.endDate) return false;
+                                                        if (!module.startDate || !module.endDate) return false;
+
+                                                        // Check overlap
+                                                        return (
+                                                            (module.startDate <= otherMod.endDate) &&
+                                                            (module.endDate >= otherMod.startDate)
+                                                        );
+                                                    });
+
+                                                    const conflictingModule = conflict ? modules.find(m => m.id === conflict.module) : null;
+
+                                                    return (
                                                         <div key={assignment.id} className="assigned-member">
                                                             <div className="member-avatar" style={{ width: '28px', height: '28px', fontSize: '0.75rem' }}>
                                                                 {getInitials(member.name)}
                                                             </div>
                                                             <span className="assigned-member-name">{member.name}</span>
+
+                                                            {/* Conflict Warning */}
+                                                            {conflictingModule && (
+                                                                <div className="conflict-indicator" title={`Conflict with ${conflictingModule.name} (${formatDateRange(conflictingModule.startDate, conflictingModule.endDate)})`}>
+                                                                    <IoWarning size={16} style={{ color: 'var(--color-warning)' }} />
+                                                                </div>
+                                                            )}
+
                                                             <button
                                                                 className="btn btn-ghost btn-icon btn-sm"
                                                                 onClick={() => deleteAssignment(assignment.id)}
@@ -167,7 +197,7 @@ export default function Assignments() {
                                                                 <IoTrash size={14} />
                                                             </button>
                                                         </div>
-                                                    ) : null;
+                                                    );
                                                 })}
                                                 <button
                                                     className="btn btn-ghost btn-sm add-engineer-btn"
@@ -181,12 +211,42 @@ export default function Assignments() {
                                             <div className="team-column">
                                                 {androidAssignments.map(assignment => {
                                                     const member = getMemberById(assignment.memberId);
-                                                    return member ? (
+                                                    if (!member) return null;
+
+                                                    // Check for conflicts
+                                                    const otherAssignments = assignments.filter(a =>
+                                                        a.memberId === member.id &&
+                                                        a.module !== module.id // Not this module
+                                                    );
+
+                                                    const conflict = otherAssignments.find(a => {
+                                                        const otherMod = modules.find(m => m.id === a.module);
+                                                        if (!otherMod || !otherMod.startDate || !otherMod.endDate) return false;
+                                                        if (!module.startDate || !module.endDate) return false;
+
+                                                        // Check overlap
+                                                        return (
+                                                            (module.startDate <= otherMod.endDate) &&
+                                                            (module.endDate >= otherMod.startDate)
+                                                        );
+                                                    });
+
+                                                    const conflictingModule = conflict ? modules.find(m => m.id === conflict.module) : null;
+
+                                                    return (
                                                         <div key={assignment.id} className="assigned-member">
                                                             <div className="member-avatar" style={{ width: '28px', height: '28px', fontSize: '0.75rem' }}>
                                                                 {getInitials(member.name)}
                                                             </div>
                                                             <span className="assigned-member-name">{member.name}</span>
+
+                                                            {/* Conflict Warning */}
+                                                            {conflictingModule && (
+                                                                <div className="conflict-indicator" title={`Conflict with ${conflictingModule.name} (${formatDateRange(conflictingModule.startDate, conflictingModule.endDate)})`}>
+                                                                    <IoWarning size={16} style={{ color: 'var(--color-warning)' }} />
+                                                                </div>
+                                                            )}
+
                                                             <button
                                                                 className="btn btn-ghost btn-icon btn-sm"
                                                                 onClick={() => deleteAssignment(assignment.id)}
@@ -194,7 +254,7 @@ export default function Assignments() {
                                                                 <IoTrash size={14} />
                                                             </button>
                                                         </div>
-                                                    ) : null;
+                                                    );
                                                 })}
                                                 <button
                                                     className="btn btn-ghost btn-sm add-engineer-btn"

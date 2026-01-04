@@ -35,7 +35,9 @@ export default function EngineerPicker({
 
             // Filter by platform
             if (platform) {
-                if (member.platform !== platform && member.platform !== 'both') {
+                const p1 = member.platform ? member.platform.toLowerCase() : '';
+                const p2 = platform.toLowerCase();
+                if (p1 !== p2 && p1 !== 'both') {
                     return false;
                 }
             }

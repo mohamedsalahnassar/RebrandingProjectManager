@@ -273,6 +273,7 @@ export function ProjectProvider({ children }) {
     const getMemberById = useCallback((id) => members.find(m => m.id === id), [members]);
     const getModuleById = useCallback((id) => modules.find(m => m.id === id), [modules]);
     const getFeatureById = useCallback((id) => features.find(f => f.id === id), [features]);
+    const getFeatureStatusByFeatureId = useCallback((featureId) => featureStatus.find(fs => fs.featureId === featureId), [featureStatus]);
     const getLeavesByMember = useCallback((memberId) => leaves.filter(l => l.memberId === memberId), [leaves]);
 
     const value = {
@@ -304,6 +305,7 @@ export function ProjectProvider({ children }) {
         updateFeature,
         deleteFeature,
         getFeatureById,
+        getFeatureStatusByFeatureId,
         // Feature Status
         updateFeatureStatus,
         // Releases
