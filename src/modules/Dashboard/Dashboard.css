@@ -1,0 +1,225 @@
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--spacing-4);
+    margin-bottom: var(--spacing-6);
+}
+
+.dashboard-section {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: var(--spacing-4);
+    margin-bottom: var(--spacing-6);
+}
+
+.dashboard-section-full {
+    grid-column: 1 / -1;
+}
+
+/* KPI Cards */
+.kpi-card {
+    position: relative;
+    overflow: hidden;
+}
+
+.kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    opacity: 0.1;
+    transform: translate(30%, -30%);
+    transition: transform var(--transition-slow);
+}
+
+.kpi-card:hover::before {
+    transform: translate(25%, -25%) scale(1.1);
+}
+
+.kpi-card-primary::before {
+    background: var(--color-primary);
+}
+
+.kpi-card-success::before {
+    background: var(--color-success);
+}
+
+.kpi-card-warning::before {
+    background: var(--color-warning);
+}
+
+.kpi-card-danger::before {
+    background: var(--color-danger);
+}
+
+.kpi-card-content {
+    position: relative;
+    z-index: 1;
+}
+
+/* Module Progress Section */
+.module-progress-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+}
+
+.module-progress-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+}
+
+.module-progress-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.module-progress-name {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--text-primary);
+}
+
+.module-progress-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-md);
+    font-size: 0.875rem;
+}
+
+.module-progress-percent {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-secondary);
+}
+
+/* Team Capacity */
+.capacity-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-3);
+}
+
+.capacity-item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-3);
+    padding: var(--spacing-3);
+    background: var(--bg-tertiary);
+    border-radius: var(--radius-lg);
+    transition: background var(--transition-base);
+}
+
+.capacity-item:hover {
+    background: var(--bg-glass-hover);
+}
+
+.capacity-avatar {
+    flex-shrink: 0;
+}
+
+.capacity-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.capacity-name {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.capacity-role {
+    font-size: var(--font-size-xs);
+    color: var(--text-tertiary);
+}
+
+.capacity-badge {
+    flex-shrink: 0;
+}
+
+/* Risk Table */
+.risk-table {
+    width: 100%;
+}
+
+.risk-table th {
+    font-size: var(--font-size-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.risk-indicator {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
+}
+
+.risk-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--radius-full);
+    flex-shrink: 0;
+}
+
+.risk-dot-high {
+    background: var(--color-danger);
+    box-shadow: 0 0 8px var(--color-danger-glow);
+}
+
+.risk-dot-medium {
+    background: var(--color-warning);
+    box-shadow: 0 0 8px var(--color-warning-glow);
+}
+
+.risk-dot-low {
+    background: var(--color-success);
+    box-shadow: 0 0 8px var(--color-success-glow);
+}
+
+/* Empty States */
+.dashboard-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: var(--spacing-8);
+    text-align: center;
+}
+
+.dashboard-empty-icon {
+    font-size: 2.5rem;
+    color: var(--color-gray-600);
+    margin-bottom: var(--spacing-4);
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+    .dashboard-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .dashboard-section {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+}

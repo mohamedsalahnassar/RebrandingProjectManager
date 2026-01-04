@@ -1,0 +1,219 @@
+.feature-catalog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--spacing-4);
+    flex-wrap: wrap;
+    gap: var(--spacing-4);
+}
+
+.feature-filters {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-3);
+    flex-wrap: wrap;
+}
+
+.feature-filter-select {
+    min-width: 180px;
+}
+
+.feature-search {
+    min-width: 240px;
+}
+
+/* Feature Table */
+.feature-table-container {
+    overflow-x: auto;
+}
+
+.feature-table {
+    width: 100%;
+    min-width: 800px;
+}
+
+.feature-table th {
+    position: sticky;
+    top: 0;
+    background: var(--bg-tertiary);
+    z-index: 10;
+}
+
+.feature-name-cell {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-3);
+}
+
+.feature-module-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-1);
+    padding: var(--spacing-1) var(--spacing-2);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+    border-radius: var(--radius-md);
+    white-space: nowrap;
+}
+
+/* Status Cell */
+.status-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.status-button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    background: transparent;
+    border: 2px solid transparent;
+    border-radius: var(--radius-full);
+    cursor: pointer;
+    transition: all var(--transition-base);
+}
+
+.status-button:hover {
+    transform: scale(1.15);
+}
+
+.status-button-pending {
+    border-color: var(--color-gray-600);
+    color: var(--color-gray-500);
+}
+
+.status-button-pending:hover {
+    border-color: var(--color-gray-500);
+    background: rgba(107, 114, 128, 0.1);
+}
+
+.status-button-dev {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+    background: var(--color-primary-glow);
+}
+
+.status-button-testing {
+    border-color: var(--color-warning);
+    color: var(--color-warning);
+    background: var(--color-warning-glow);
+}
+
+.status-button-done {
+    border-color: var(--color-success);
+    color: var(--color-success);
+    background: var(--color-success-glow);
+}
+
+.status-button-na {
+    border-color: var(--color-gray-700);
+    color: var(--color-gray-600);
+    opacity: 0.5;
+}
+
+/* Status Popover */
+.status-popover {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    margin-top: var(--spacing-2);
+    padding: var(--spacing-2);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xl);
+    z-index: var(--z-dropdown);
+    min-width: 140px;
+    animation: slideDown var(--transition-fast) ease-out;
+}
+
+.status-popover::before {
+    content: '';
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-bottom-color: var(--border-glass);
+}
+
+.status-option {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    width: 100%;
+    padding: var(--spacing-2) var(--spacing-3);
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+    background: transparent;
+    border: none;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    text-align: left;
+}
+
+.status-option:hover {
+    background: var(--bg-glass-hover);
+    color: var(--text-primary);
+}
+
+.status-option-active {
+    background: var(--bg-glass);
+    color: var(--text-primary);
+}
+
+.status-option-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: var(--radius-full);
+    flex-shrink: 0;
+}
+
+/* Action Buttons */
+.feature-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-1);
+    opacity: 0;
+    transition: opacity var(--transition-base);
+}
+
+.feature-table tbody tr:hover .feature-actions {
+    opacity: 1;
+}
+
+/* Modal Form */
+.feature-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+}
+
+/* Empty State */
+.feature-empty {
+    padding: var(--spacing-12) var(--spacing-6);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .feature-catalog-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .feature-filters {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .feature-filter-select,
+    .feature-search {
+        min-width: 100%;
+    }
+}

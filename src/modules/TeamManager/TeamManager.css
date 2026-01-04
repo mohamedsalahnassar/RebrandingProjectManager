@@ -1,0 +1,181 @@
+.team-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--spacing-4);
+    flex-wrap: wrap;
+    gap: var(--spacing-4);
+}
+
+.team-filters {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-3);
+    flex-wrap: wrap;
+}
+
+.team-search {
+    min-width: 240px;
+}
+
+.team-role-filter {
+    min-width: 160px;
+}
+
+/* Team Grid */
+.team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: var(--spacing-4);
+}
+
+/* Team Card */
+.team-card {
+    display: flex;
+    flex-direction: column;
+    padding: var(--spacing-5);
+    transition: all var(--transition-base);
+}
+
+.team-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-glass-light);
+}
+
+.team-card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-4);
+    margin-bottom: var(--spacing-4);
+}
+
+.team-card-avatar {
+    flex-shrink: 0;
+}
+
+.team-card-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.team-card-name {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-primary);
+    margin-bottom: var(--spacing-1);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.team-card-role {
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+}
+
+.team-card-actions {
+    display: flex;
+    gap: var(--spacing-1);
+    opacity: 0;
+    transition: opacity var(--transition-base);
+}
+
+.team-card:hover .team-card-actions {
+    opacity: 1;
+}
+
+/* Team Card Stats */
+.team-card-stats {
+    display: flex;
+    gap: var(--spacing-4);
+    padding-top: var(--spacing-4);
+    border-top: 1px solid var(--border-glass);
+}
+
+.team-card-stat {
+    flex: 1;
+    text-align: center;
+}
+
+.team-card-stat-value {
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--text-primary);
+    line-height: 1;
+    margin-bottom: var(--spacing-1);
+}
+
+.team-card-stat-label {
+    font-size: var(--font-size-xs);
+    color: var(--text-tertiary);
+}
+
+/* Team Form */
+.team-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+}
+
+/* Role Badge */
+.role-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-1);
+    padding: var(--spacing-1) var(--spacing-3);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+    border-radius: var(--radius-full);
+}
+
+.role-badge-ios {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--color-primary-light);
+    border: 1px solid rgba(59, 130, 246, 0.3);
+}
+
+.role-badge-android {
+    background: rgba(16, 185, 129, 0.15);
+    color: var(--color-success-light);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.role-badge-qa {
+    background: rgba(245, 158, 11, 0.15);
+    color: var(--color-warning-light);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.role-badge-other {
+    background: rgba(139, 92, 246, 0.15);
+    color: var(--color-accent-light);
+    border: 1px solid rgba(139, 92, 246, 0.3);
+}
+
+/* Empty State */
+.team-empty {
+    grid-column: 1 / -1;
+    padding: var(--spacing-12);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .team-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .team-filters {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .team-search,
+    .team-role-filter {
+        min-width: 100%;
+    }
+
+    .team-card-actions {
+        opacity: 1;
+    }
+}

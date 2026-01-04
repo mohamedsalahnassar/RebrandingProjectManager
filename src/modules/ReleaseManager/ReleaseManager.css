@@ -1,0 +1,215 @@
+.release-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--spacing-4);
+}
+
+/* Release Cards */
+.release-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: var(--spacing-4);
+}
+
+.release-card {
+    display: flex;
+    flex-direction: column;
+    padding: var(--spacing-5);
+    position: relative;
+    overflow: hidden;
+    transition: all var(--transition-base);
+}
+
+.release-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: linear-gradient(to bottom, var(--color-primary), var(--color-accent));
+    border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+}
+
+.release-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-glass-light);
+}
+
+.release-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: var(--spacing-4);
+}
+
+.release-card-version {
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
+}
+
+.release-card-version-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    background: var(--color-primary-glow);
+    color: var(--color-primary);
+    border-radius: var(--radius-lg);
+}
+
+.release-card-actions {
+    display: flex;
+    gap: var(--spacing-1);
+    opacity: 0;
+    transition: opacity var(--transition-base);
+}
+
+.release-card:hover .release-card-actions {
+    opacity: 1;
+}
+
+/* Timeline */
+.release-timeline {
+    margin-bottom: var(--spacing-4);
+}
+
+.release-timeline-bar {
+    height: 8px;
+    background: var(--bg-tertiary);
+    border-radius: var(--radius-full);
+    overflow: hidden;
+    margin-bottom: var(--spacing-2);
+    position: relative;
+}
+
+.release-timeline-uat {
+    position: absolute;
+    height: 100%;
+    background: linear-gradient(90deg, var(--color-warning), var(--color-warning-light));
+    border-radius: var(--radius-full) 0 0 var(--radius-full);
+}
+
+.release-timeline-golive {
+    position: absolute;
+    height: 100%;
+    width: 4px;
+    background: var(--color-success);
+    border-radius: var(--radius-full);
+    box-shadow: 0 0 8px var(--color-success-glow);
+}
+
+.release-timeline-today {
+    position: absolute;
+    height: 100%;
+    width: 2px;
+    background: var(--color-danger);
+    z-index: 2;
+}
+
+.release-timeline-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--font-size-xs);
+    color: var(--text-tertiary);
+}
+
+/* Date Cards */
+.release-dates {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--spacing-3);
+    padding-top: var(--spacing-4);
+    border-top: 1px solid var(--border-glass);
+}
+
+.release-date {
+    text-align: center;
+}
+
+.release-date-label {
+    font-size: var(--font-size-xs);
+    color: var(--text-tertiary);
+    margin-bottom: var(--spacing-1);
+}
+
+.release-date-value {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--text-primary);
+}
+
+.release-date-value-uat-start {
+    color: var(--color-warning);
+}
+
+.release-date-value-uat-end {
+    color: var(--color-warning-light);
+}
+
+.release-date-value-golive {
+    color: var(--color-success);
+}
+
+/* Status badge */
+.release-status {
+    margin-top: var(--spacing-3);
+    text-align: center;
+}
+
+/* Form */
+.release-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+}
+
+.release-form-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--spacing-4);
+}
+
+/* Empty State */
+.release-empty {
+    grid-column: 1 / -1;
+    padding: var(--spacing-12);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .release-dates {
+        grid-template-columns: 1fr;
+        gap: var(--spacing-2);
+    }
+
+    .release-date {
+        text-align: left;
+        display: flex;
+        justify-content: space-between;
+        padding: var(--spacing-2) 0;
+        border-bottom: 1px solid var(--border-glass);
+    }
+
+    .release-date:last-child {
+        border-bottom: none;
+    }
+
+    .release-date-label {
+        margin-bottom: 0;
+    }
+
+    .release-card-actions {
+        opacity: 1;
+    }
+
+    .release-form-row {
+        grid-template-columns: 1fr;
+    }
+}
