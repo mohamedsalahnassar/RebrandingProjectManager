@@ -31,6 +31,7 @@ Build a **premium, high-performance, single-page web application** that allows a
 ## Design Requirements (Critical)
 
 > **"The user should be WOW'd at first glance."**
+> **CRITICAL**: The UI must match the visual style of `Design_Guidlines/dashboard.webp` and `branding-look&feel-layout.webp` **EXACTLY**. The colors, spacing, glassmorphism intensity, and layout must be a pixel-perfect execution of these references. Generic dark themes are NOT acceptable.
 
 ### Design References
 Refer to the `Design_Guidlines/` folder for visual style references:
@@ -42,15 +43,40 @@ Refer to the `Design_Guidlines/` folder for visual style references:
 | `profiles&assignments.webp` | Profile cards, assignment chips, availability indicators |
 | `Team&progress.webp` | Progress bars, team workload visualization |
 
-### Key Visual Principles
-1.  **Theme**: Dark mode with a "Premium Tech" aesthetic.
-2.  **Visual Style**: **Glassmorphism** (semi-transparent panels with `backdrop-filter: blur`).
-3.  **Micro-Interactions**: Subtle `hover` effects, fade-in animations, and smooth transitions.
-4.  **Colors**: Use a sophisticated color palette. Primary Blue (`#3b82f6`), Accent Violet (`#8b5cf6`), Success Emerald, Warning Amber, Danger Red.
-5.  **Typography**: Use a modern sans-serif like Inter.
-6.  **Modals**: All modals must be **centered**, with a **max-width constraint**, and a backdrop blur.
-7.  **Inline Editing**: Prefer inline editing for quick updates over nested modals.
-8.  **Spacing**: Use consistent spacing tokens (8px grid system).
+### Strict Design System (The "Midnight Glass" Look)
+**Do not deviate from these values.**
+
+#### 1. Color Palette (Hardcoded)
+-   **Background**: `#050511` (Deepest Midnight)
+-   **Surface/Card**: `rgba(20, 20, 35, 0.6)` (Glass)
+-   **Surface Hover**: `rgba(40, 40, 60, 0.7)`
+-   **Primary**: `#4f46e5` (Indigo 600)
+-   **Primary Gradient**: `linear-gradient(135deg, #4f46e5 0%, #8b5cf6 100%)`
+-   **Accent**: `#c026d3` (Fuchsia 600 - Use sparingly for gradients/glows)
+-   **Text Primary**: `#ffffff` (White)
+-   **Text Secondary**: `#9ca3af` (Gray 400)
+-   **Borders**: `rgba(255, 255, 255, 0.08)`
+
+#### 2. Glassmorphism Specs
+-   **Backdrop Blur**: `20px` (Heavy Blur)
+-   **Saturation**: `180%` (Vibrant look)
+-   **Border**: `1px solid rgba(255, 255, 255, 0.08)`
+-   **Shadow**: `0 8px 32px 0 rgba(0, 0, 0, 0.37)`
+
+#### 3. Typography (Inter)
+-   **Weights**: 400 (Regular), 500 (Medium), 600 (Semi-Bold). **NO Bold (700)** unless huge headers.
+-   **Tracking**: `-0.01em` (Tight/Premium feel).
+
+#### 4. Layout Specifications
+-   **Sidebar Width**: `280px` (Fixed). Background: `rgba(10, 10, 20, 0.8)` with Blur.
+-   **Sidebar Style**: Full height, border-right `rgba(255,255,255,0.05)`.
+-   **Main Content**: `flex: 1`, Padding `32px` (`--spacing-xl`).
+-   **Page Title**: font-size `2rem`, weight `700`, tracking `-0.02em`, White.
+
+#### 5. Component Restrictions
+-   **Buttons**: `border-radius: 8px`. Primary buttons use the **Primary Gradient**.
+-   **Inputs**: `background: rgba(0,0,0,0.3)`. `border-radius: 8px`. No default browser borders.
+-   **Tables**: Transparent backgrounds. Header text `uppercase`, `text-xs`, `tracking-wider`.
 
 ---
 
@@ -116,6 +142,10 @@ Refer to the `Design_Guidlines/` folder for visual style references:
         -   Which module(s) they're assigned to
         -   Date range of each conflicting assignment
     -   Availability recalculates when module dates change.
+-   **Calendar View (CRITICAL)**:
+    -   Must match the layout in `Design_Guidlines/calendar-view-top_right_corner.webp`.
+    -   **Visuals**: A timeline view showing Modules, assigned Engineers, and **Member Leaves**.
+    -   **Conflicts**: Visually highlight days where a member is double-booked or on leave.
 -   **Data Model for Assignments**:
     ```javascript
     { 
@@ -126,13 +156,19 @@ Refer to the `Design_Guidlines/` folder for visual style references:
       status: 'pending' | 'in-progress' | 'completed' | 'blocked'
     }
     ```
+-   **Leaves Integration**:
+    -   When assigning a member, the picker MUST check for `leaves`.
+    -   If a member is on leave during the module duration, show a "On Leave" conflict (different from "Busy").
 
 ---
 
-### 5. Team Manager (`/team`)
--   **Purpose**: CRUD for team members.
+### 5. Team Manager & Leaves (`/team`)
+-   **Purpose**: CRUD for team members and **Lead Management**.
 -   **Data Model**: `{ id, name, role, email?, platform?: 'ios' | 'android' | 'qa' | 'both' }`
--   **UI**: Card grid view with search and filter.
+-   **Leaves Management**:
+    -   Ability to add/edit/remove leaves for each member.
+    -   Data Model: `{ id, memberId, startDate, endDate, reason, type: 'annual' | 'sick' | 'other' }`
+-   **UI**: Card grid view for members. Clicking a member opens a detailed view/modal to manage their profile AND leaves side-by-side.
 
 ---
 
@@ -177,7 +213,9 @@ Refer to the `Design_Guidlines/` folder for visual style references:
 ```javascript
 {
   version: 5,
+  version: 5,
   members: [{ id, name, role, email?, platform? }],
+  leaves: [{ id, memberId, startDate, endDate, reason, type }], // NEW: Member leaves
   features: [{ 
     id, 
     name, 
@@ -210,6 +248,7 @@ When importing data from external sources (e.g., Excel), the JSON file must foll
   "releases": [],
   "assignments": [],
   "modules": [],
+  "leaves": [],
   "apps": []
 }
 ```
@@ -224,6 +263,18 @@ When importing data from external sources (e.g., Excel), the JSON file must foll
   "role": "Job Title (required)",
   "email": "email@example.com (optional)",
   "platform": "ios | android | qa | both (optional, defaults to 'both')"
+}
+```
+
+#### Leaves
+```json
+{
+  "id": "unique-string",
+  "memberId": "member-id (required)",
+  "startDate": "YYYY-MM-DD (required)",
+  "endDate": "YYYY-MM-DD (required)",
+  "reason": "string (optional)",
+  "type": "annual | sick | other (required)"
 }
 ```
 
